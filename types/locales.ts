@@ -75,15 +75,17 @@ export interface KefyCopy {
   cta: LandingCta;
   hero: {
     tag: string; h1: string[]; h1em: string; sub: string;
+    /**
+     * Descripción completa, en el HTML pero no a la vista (`sr-only`): la leen
+     * los lectores de pantalla, Google y los motores de respuesta. Tiene que
+     * decir lo mismo que la página, sin palabras clave sueltas (docs/seo-aeo.md).
+     */
+    seo: string;
     emailPlaceholder: string; emailLabel: string;
   };
   demo: {
     ariaLabel: string;
-    stepsLabel: string;
     pause: string; play: string;
-    stepLabels: string[];
-    stepDescriptions: string[];
-    creationSteps: string[];
     creationStepsLong: string[];
     progressLabel: string;
     contextProduct: string;
@@ -100,28 +102,14 @@ export interface KefyCopy {
     statusAssembling: string;
     postPublished: string;
     postScheduledFor: string;
-    commenterName: string;
-    commenterHandle: string;
-    commentThread: DemoDMMessage[];
-    commentBrandReply: string;
-    dmChannel: string;
-    dmBadge: string;
-    dmThread: DemoDMMessage[];
-    autoReplyLabel: string;
-    botThoughts: string[];
-    leadName: string;
-    leadHandle: string;
-    leadScore: string;
-    scoreLabel: string;
-    scoreBarLabel: string;
-    pipelineStages: string[];
-    qualifiedLabel: string;
-    linkSentLabel: string;
-    linkSentUrl: string;
-    linkSentTime: string;
-    linkSentVia: string;
   };
-  how: { tag: string; h2: string; steps: Step[]; closer: string[]; };
+  how: {
+    tag: string; h2: string; steps: Step[]; closer: string[];
+    /** Texto alternativo de la captura de cada paso (public/landing/product). */
+    shotAlts: string[];
+    /** Aviso bajo las capturas: la marca es de ejemplo. */
+    shotNote: string;
+  };
   channels: { h3: string[]; sub: string; items: string[]; };
   testi: { tag: string; h2: string; sub: string; proof: ProofPoint[]; };
   pricing: {
@@ -173,6 +161,9 @@ export interface KefyCopy {
 export interface NicheItem { t: string; d: string; }
 
 /** Copy de la página de un rubro. Ver docs/landings-por-rubro.md. */
+/** Una cifra con su etiqueta y su explicación (sección de ahorro de un rubro). */
+export interface NicheStat { k: string; lbl: string; d: string }
+
 export interface NicheCopy {
   /** Nombre del rubro: tarjeta de la home, migas y pie. */
   name: string;
@@ -192,6 +183,17 @@ export interface NicheCopy {
   pains: { h2: string; items: NicheItem[] };
   /** Qué hace Kefy por ellos. */
   does: { h2: string; items: NicheItem[] };
+  /**
+   * Cuánto se ahorran en tiempo y dinero: tres cifras con su explicación. Solo
+   * números que salen de supuestos dichos en la página (`labels.savingsNote`)
+   * o del producto (precios de lib/plans.ts); nada de «ahorra un 70 %».
+   */
+  savings: { h2: string; items: NicheStat[] };
+  /**
+   * Un ejemplo de post, reel y story del rubro para la sección de piloto
+   * automático: lo que sale solo cada semana una vez configurado.
+   */
+  auto: { post: string; reel: string; story: string };
   /** Ejemplos concretos de publicaciones para el rubro. */
   ideas: { h2: string; sub: string; items: string[] };
   /** Preguntas propias del rubro; las comunes de la oferta se añaden después. */

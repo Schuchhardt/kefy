@@ -22,6 +22,7 @@ rubro, ni el precio.
 | `academias` | `/es/para/institutos-y-academias` | `/en/for/schools-and-academies` | servicio |
 | `turismo` | `/es/para/alojamientos-turisticos` | `/en/for/vacation-rentals-and-lodges` | servicio |
 | `hogar` | `/es/para/proyectos-para-el-hogar` | `/en/for/home-improvement` | servicio |
+| `inmobiliarias` | `/es/para/inmobiliarias-y-corredoras-de-propiedades` | `/en/for/real-estate-agencies` | servicio |
 | `agencias` | `/es/para/agencias-de-marketing` | `/en/for/marketing-agencies` | plataforma (Pro / Business) |
 
 ## Las dos ofertas
@@ -33,9 +34,13 @@ rubro, ni el precio.
 | CTA | WhatsApp con el primer mensaje escrito (`whatsappHref`, `lib/contact.ts`) | Registro (`/{lang}/access`) |
 | Anuncios | Sí: los lleva el equipo | **No**: no hay UI de anuncios |
 
-`OffersSection` las pinta lado a lado: en la home la plataforma va primero; en
-los rubros de servicio, el servicio; en agencias muestra Pro y Business con los
-topes de `lib/plans.ts`.
+`OffersSection` las pinta lado a lado: en la home la plataforma va primero y
+hay una **tercera tarjeta, «Para agencias»** (varias marcas: desde el precio de
+Pro, con los topes de Business), que enlaza a la página de agencias; en los
+rubros de servicio va primero el servicio; en agencias muestra Pro y Business
+con los topes de `lib/plans.ts`. La copy de la tercera tarjeta está en
+`offers.agency.card` y no puede prometer anuncios (la cubre el mismo test que
+la plataforma).
 
 El número de WhatsApp es el de la firma de los correos. Se cambia con
 `NEXT_PUBLIC_SALES_WHATSAPP` (solo dígitos, con código de país).
@@ -51,9 +56,10 @@ El número de WhatsApp es el de la firma de los correos. Se cambia con
   `components/landing/niche-route.tsx`. Un slug por idioma, como precios:
   cualquier combinación que no sea la canónica (`/en/para/clinicas-dentales`,
   `/es/para/dental-clinics`) redirige a la buena; un slug que no existe da 404.
-- **Página**: `components/landing/NicheLanding.tsx`. Siete secciones: hero →
-  lo que pasa hoy → qué hacemos → ideas de publicaciones → precios → FAQ →
-  CTA final. Sin vídeo ni demo animada: se llega desde el móvil. Lleva JSON-LD
+- **Página**: `components/landing/NicheLanding.tsx`. Nueve secciones: hero →
+  lo que pasa hoy → qué hacemos → **lo que se ahorra** (tiempo y dinero) →
+  **piloto automático** (un post, un reel y una story del rubro que salen solos
+  cada semana) → ideas de publicaciones → precios → FAQ → CTA final. Sin vídeo ni demo animada: se llega desde el móvil. Lleva JSON-LD
   (`BreadcrumbList`, `Service` u `SoftwareApplication`, `FAQPage`).
 - **Imágenes** (Higgsfield, `gpt_image_2_6`, calidad alta, 2k; 2 créditos cada
   una): fotos editoriales ilustrativas, sin texto ni logos (no son clientes ni
@@ -92,16 +98,28 @@ El número de WhatsApp es el de la firma de los correos. Se cambia con
 4. **El id es la campaña.** Cambiar un id de `NICHE_IDS` rompe la redirección de
    los correos ya enviados con `sdr_<id>`.
 
+## Ahorro y piloto automático
+
+- **`savings`** (3 cifras por rubro): solo números que se sostienen con un
+  supuesto dicho en la página (`labels.savingsNote`: tres publicaciones por
+  semana a unos 40 minutos cada una ≈ 8 h al mes) o con el producto (el precio
+  fijo de `lib/plans.ts`, respuestas los 7 días en el servicio). Nada de «ahorra
+  un 70 %» ni sueldos de mercado inventados.
+- **`auto`**: un ejemplo de post, reel y story del rubro. Es real: las reglas de
+  piloto automático eligen formato por día (`weekly_formats`) y pueden sumar la
+  story derivada (`also_story`), ver `lib/services/autopilot.ts`.
+
 ## Añadir un rubro
 
 1. Añadir el id (el sufijo de su campaña SDR), su slug en los dos idiomas y su
    oferta en `lib/niches.ts`.
 2. Añadir su copy en `locales/es/niches.ts` y `locales/en/niches.ts` (el tipo
-   `Record<NicheId, NicheCopy>` obliga): 3 dolores, 3 «qué hacemos», 6 ideas,
+   `Record<NicheId, NicheCopy>` obliga): 3 dolores, 3 «qué hacemos», 3 cifras de
+   ahorro, un post/reel/story de piloto automático, 6 ideas,
    2 preguntas propias, mensaje de WhatsApp y texto alternativo de la imagen.
 3. Generar sus dos imágenes (`<id>.png` para el hero e `<id>-ideas.png` para
    las ideas; mismo estilo: foto editorial, tonos bajos, un acento verde lima,
-   sin texto ni logos) y pasarlas por
+   sin texto ni logos), añadir el id a `NICHES` en el script y pasarlas por
    `node scripts/optimize-niche-images.mjs <carpeta>`. Escribir sus textos
    alternativos y las dos preguntas `aeo`.
 4. Enlazar los correos nuevos de ese rubro directo a su página.

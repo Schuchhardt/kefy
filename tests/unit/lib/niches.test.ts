@@ -20,7 +20,7 @@ import { ANUNCIOS, PROMESAS_PROHIBIDAS, promesasEn, textos } from '../helpers/la
 
 describe('lib/niches: rutas', () => {
   it('los ids son los de las campañas SDR', () => {
-    expect([...NICHE_IDS]).toEqual(['dental', 'estetica', 'fitness', 'academias', 'turismo', 'hogar', 'agencias']);
+    expect([...NICHE_IDS]).toEqual(['dental', 'estetica', 'fitness', 'academias', 'turismo', 'hogar', 'inmobiliarias', 'agencias']);
   });
 
   it('cada slug es único, en minúsculas y sin caracteres raros', () => {
@@ -42,6 +42,7 @@ describe('lib/niches: rutas', () => {
   it('la campaña de un correo da su rubro', () => {
     expect(nicheFromCampaign('sdr_dental')).toBe('dental');
     expect(nicheFromCampaign(' SDR_Turismo ')).toBe('turismo');
+    expect(nicheFromCampaign('sdr_inmobiliarias')).toBe('inmobiliarias');
     expect(nicheFromCampaign('sdr_restaurantes')).toBeNull();
     expect(nicheFromCampaign('dental')).toBeNull();
     expect(nicheFromCampaign(null)).toBeNull();
@@ -98,6 +99,8 @@ describe.each([['es', esNiches, esLanding], ['en', enNiches, enLanding]] as cons
   it('cada rubro tiene su copy completa', () => {
     for (const id of NICHE_IDS) {
       const n = copy.niches[id];
+      expect(n.savings.items, id).toHaveLength(3);
+      for (const k of ['post', 'reel', 'story'] as const) expect(n.auto[k].trim(), `${id}.auto.${k}`).not.toBe('');
       expect(n.pains.items, id).toHaveLength(3);
       expect(n.does.items, id).toHaveLength(3);
       expect(n.ideas.items, id).toHaveLength(6);

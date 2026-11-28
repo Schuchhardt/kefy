@@ -19,6 +19,7 @@ export const NICHE_IDS = [
   'academias',
   'turismo',
   'hogar',
+  'inmobiliarias',
   'agencias',
 ] as const;
 
@@ -26,7 +27,7 @@ export type NicheId = (typeof NICHE_IDS)[number];
 
 /**
  * Qué se vende primero en la página. Los correos a clínicas, estudios,
- * institutos, alojamientos y empresas del hogar ofrecen que Kefy les lleve las
+ * institutos, alojamientos, empresas del hogar e inmobiliarias ofrecen que Kefy les lleve las
  * redes (`service`); a las agencias se les ofrece la plataforma para atender
  * más clientes con el mismo equipo (`platform`).
  */
@@ -39,6 +40,7 @@ export const NICHE_OFFER: Record<NicheId, NicheOffer> = {
   academias: 'service',
   turismo: 'service',
   hogar: 'service',
+  inmobiliarias: 'service',
   agencias: 'platform',
 };
 
@@ -52,6 +54,7 @@ export const NICHE_SLUGS: Record<NicheId, Record<Locale, string>> = {
   academias: { es: 'institutos-y-academias', en: 'schools-and-academies' },
   turismo: { es: 'alojamientos-turisticos', en: 'vacation-rentals-and-lodges' },
   hogar: { es: 'proyectos-para-el-hogar', en: 'home-improvement' },
+  inmobiliarias: { es: 'inmobiliarias-y-corredoras-de-propiedades', en: 'real-estate-agencies' },
   agencias: { es: 'agencias-de-marketing', en: 'marketing-agencies' },
 };
 
@@ -69,10 +72,11 @@ export function nicheImage(id: NicheId): { hero: string; ideas: string; og: stri
   };
 }
 
-/** Imágenes de las tarjetas de las dos ofertas (3:2). */
+/** Imágenes de las tarjetas de las ofertas (3:2): plataforma, servicio y agencias. */
 export const OFFER_IMAGES = {
   platform: '/landing/offers/platform.webp',
   service: '/landing/offers/service.webp',
+  agency: '/landing/offers/agency.webp',
 } as const;
 
 export function isNicheId(value: unknown): value is NicheId {

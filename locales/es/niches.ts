@@ -18,6 +18,9 @@ export interface PricedFaq { q: string; a: (servicePrice: string, platformPrice:
 const offers = {
   h2: 'Dos formas de tener tus redes al día',
   sub: 'Que lo hagamos nosotros, o que lo hagas tú con la misma plataforma que usamos.',
+  /** En la home van tres tarjetas: plataforma, servicio y agencias. */
+  homeH2: 'Elige cómo quieres tener tus redes al día',
+  homeSub: 'Hazlo tú con la plataforma, deja que lo hagamos nosotros o lleva varias marcas desde una sola cuenta.',
   /** Primer mensaje de WhatsApp desde la home (en un rubro va el suyo). */
   whatsapp: 'Hola, quiero saber cómo funciona el servicio de redes de Kefy.',
   service: {
@@ -58,6 +61,20 @@ const offers = {
     proCta: 'Probar gratis',
     businessCta: 'Ver una demo de 15 minutos',
     note: '30 días gratis · Sin tarjeta · Cancela cuando quieras',
+    /** Tercera tarjeta de la home: agencias y equipos con varias marcas. */
+    card: {
+      label: 'Varias marcas',
+      title: 'Para agencias',
+      from: 'Desde',
+      limits: (brands: string, members: string) => `Hasta ${brands} marcas y ${members} personas de tu equipo`,
+      features: [
+        'Cada cliente con su kit, su tono y su estrategia',
+        'El calendario del mes armado para cada marca',
+        'Comentarios y mensajes de todas las marcas en un inbox',
+      ],
+      cta: 'Ver planes para agencias',
+      imageAlt: 'Dos personas de una agencia revisan en un monitor las publicaciones de varias marcas',
+    },
   },
 };
 
@@ -122,6 +139,15 @@ const niches = {
         { t: 'Respondemos cada consulta', d: 'Valores, cuotas, convenios y la evaluación, por mensaje y en comentarios. A tu equipo le llega quien ya quiere agendar.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu clínica se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma pensar, diseñar y publicar tres piezas por semana. Ese tiempo vuelve a la recepción y a tus pacientes.' },
+        { k: '7 días', lbl: 'con respuesta', d: 'Quien pregunta por un implante un sábado en la noche recibe respuesta, en vez de esperar al lunes y agendar en otra clínica.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte.' },
+      ],
+    },
+    auto: { post: 'La promoción del mes, con su fecha de término', reel: 'Un recorrido de 20 segundos por la clínica', story: 'Horas disponibles para evaluación esta semana' },
     ideas: {
       h2: 'Lo que publicaríamos este mes',
       sub: 'Ejemplos de lo que sale de tu propia clínica, sin fotos de banco.',
@@ -175,6 +201,15 @@ const niches = {
         { t: 'Respondemos cada consulta', d: 'Precios, cuotas y disponibilidad, por mensaje y en comentarios. A tu equipo le llega quien ya quiere su evaluación.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu clínica se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma armar y publicar tres piezas por semana entre una paciente y otra. Ese tiempo vuelve a la agenda.' },
+        { k: '7 días', lbl: 'con respuesta', d: 'Cada pregunta por precio o cuotas tiene respuesta, también de noche, mientras la paciente todavía está decidiendo.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte.' },
+      ],
+    },
+    auto: { post: 'El plan de la temporada, con su fecha de término', reel: 'Cómo es una sesión, de principio a fin', story: 'Cupos para evaluación esta semana' },
     ideas: {
       h2: 'Lo que publicaríamos este mes',
       sub: 'Ejemplos de lo que sale de tu propia clínica.',
@@ -228,6 +263,15 @@ const niches = {
         { t: 'Respondemos cada consulta', d: 'Horarios, valores, planes y la clase de prueba. A ti te llega quien ya quiere venir.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu estudio se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma pensar, grabar y publicar tres piezas por semana. Esas horas vuelven a tus clases.' },
+        { k: '7 días', lbl: 'con respuesta', d: 'Quien pregunta por la clase de prueba recibe respuesta el mismo día, antes de inscribirse en otro lado.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte.' },
+      ],
+    },
+    auto: { post: 'Los horarios de la semana', reel: 'Un minuto de la clase de reformer', story: 'Quedan 3 cupos para la clase de prueba del sábado' },
     ideas: {
       h2: 'Lo que publicaríamos este mes',
       sub: 'Ejemplos de lo que sale de tu propio estudio.',
@@ -281,6 +325,15 @@ const niches = {
         { t: 'Respondemos cada consulta', d: 'Valores, horarios, requisitos y sedes, por mensaje y en comentarios. A tu equipo le llega quien ya quiere matricularse.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu instituto se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma armar y publicar tres piezas por semana para todos tus cursos. Tu equipo vuelve a atender a los alumnos.' },
+        { k: '7 días', lbl: 'con respuesta', d: 'Valores, horarios y requisitos respondidos a cualquier hora, justo en las semanas en que se decide la matrícula.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte.' },
+      ],
+    },
+    auto: { post: 'Fechas de inicio y cupos de cada curso', reel: 'Un día de clases en la sede', story: 'El descuento de matrícula vence el viernes' },
     ideas: {
       h2: 'Lo que publicaríamos este mes',
       sub: 'Ejemplos de lo que sale de tu propio instituto.',
@@ -334,6 +387,15 @@ const niches = {
         { t: 'Respondemos cada consulta', d: 'Fechas, valores y servicios, siempre con el enlace para reservar contigo.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu alojamiento se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma publicar tres piezas por semana, justo cuando la temporada no deja tiempo. Tú atiendes a los huéspedes.' },
+        { k: '7 días', lbl: 'con respuesta', d: 'Quien pregunta por fechas recibe respuesta con el enlace para reservar directo, sin esperar a que termines el check-in.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte. Cada reserva directa es una comisión que no pagas.' },
+      ],
+    },
+    auto: { post: 'Tu lugar en esta temporada', reel: 'Del desayuno a la tinaja: un día de estadía', story: 'Disponibilidad para el próximo fin de semana largo' },
     ideas: {
       h2: 'Lo que publicaríamos este mes',
       sub: 'Ejemplos de lo que sale de tu propio alojamiento.',
@@ -387,6 +449,15 @@ const niches = {
         { t: 'Respondemos y filtramos', d: 'Pedimos comuna, medidas y tipo de proyecto. A ti te llega quien ya quiere la visita.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu empresa se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma elegir fotos, escribir y publicar tres proyectos por semana. Tú sigues en terreno.' },
+        { k: '5', lbl: 'preguntas menos por cotización', d: 'Comuna, medidas, tipo de proyecto, plazo y presupuesto llegan resueltos antes de que tomes el teléfono.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte.' },
+      ],
+    },
+    auto: { post: 'El proyecto de la semana, con sus materiales', reel: 'El antes y el después de una cocina', story: 'Visitas disponibles en tu comuna esta semana' },
     ideas: {
       h2: 'Lo que publicaríamos este mes',
       sub: 'Ejemplos que salen de tus propios proyectos.',
@@ -405,6 +476,68 @@ const niches = {
     ],
     final: { h2: 'Que tus proyectos terminados te traigan los próximos.', sub: 'Cuéntanos de tu empresa por WhatsApp y te mostramos cómo trabajamos.' },
     whatsapp: 'Hola, tengo una empresa de proyectos para el hogar y quiero saber cómo trabajan con las redes.',
+  },
+  inmobiliarias: {
+    name: 'Inmobiliarias y corredoras',
+    card: 'Cada propiedad nueva en redes con fotos y video, y cada consulta por visita respondida.',
+    meta: {
+      title: 'Redes sociales para inmobiliarias y corredoras de propiedades | Kefy',
+      description: 'Publicamos cada propiedad con fotos y video, llevamos los anuncios y respondemos a quien pregunta por valor, gastos comunes o visitas. Desde USD 200 al mes.',
+    },
+    hero: {
+      tag: 'Para inmobiliarias, corredoras y proyectos',
+      h1: 'Cada propiedad nueva, en redes la misma semana.',
+      em: 'Y cada consulta por una visita, respondida.',
+      sub: 'Publicamos tus propiedades con las fotos que ya tienes, armamos reels y stories de cada una, llevamos los anuncios y respondemos a quien pregunta por valor, gastos comunes o visitas.',
+    },
+    image: { alt: 'Una corredora graba con su teléfono un recorrido por un departamento al atardecer', ideasAlt: 'Una pareja mira en el teléfono fotos de departamentos en arriendo' },
+    aeo: {
+      what: '¿Qué hace Kefy por una inmobiliaria o corredora de propiedades?',
+      post: '¿Qué publicar en las redes de una corredora de propiedades para conseguir clientes?',
+    },
+    pains: {
+      h2: 'Lo que vemos en muchas corredoras',
+      items: [
+        { t: 'Las propiedades nuevas tardan semanas en llegar a redes.', d: 'Y cuando por fin se publican, a veces ya están arrendadas.' },
+        { t: 'Cada consulta pregunta lo mismo.', d: 'Valor, gastos comunes, si aceptan mascotas, cuándo se puede visitar: siempre esperando respuesta.' },
+        { t: 'Las publicaciones se ven todas iguales.', d: 'Una foto y el precio: nada que haga a alguien detenerse a mirar.' },
+      ],
+    },
+    does: {
+      h2: 'Nos encargamos de tus redes',
+      items: [
+        { t: 'Publicamos cada propiedad', d: 'Fotos, un reel y una story de cada una, con su valor, su comuna y lo que la hace distinta.' },
+        { t: 'Llevamos tus anuncios', d: 'Campañas por comuna y tipo de propiedad, que llevan a tu WhatsApp o a tu formulario.' },
+        { t: 'Respondemos cada consulta', d: 'Valor, gastos comunes, requisitos y horarios de visita. A tu equipo le llega quien ya quiere visitar.' },
+      ],
+    },
+    savings: {
+      h2: 'Lo que tu corredora se ahorra',
+      items: [
+        { k: '8 h', lbl: 'al mes, aprox.', d: 'Lo que toma armar y publicar tres piezas por semana con las propiedades nuevas. Tu equipo vuelve a mostrar propiedades.' },
+        { k: '7 días', lbl: 'con respuesta', d: 'Quien pregunta por un departamento el domingo en la noche recibe respuesta, antes de escribirle a otro corredor.' },
+        { k: '1', lbl: 'pago fijo al mes', d: 'Publicaciones, anuncios y respuestas por USD 200, sin sumar a alguien al equipo ni pagar diseño aparte.' },
+      ],
+    },
+    auto: { post: 'Recién publicada: fotos, valor y comuna', reel: 'El recorrido de la propiedad de la semana', story: 'Visitas disponibles este sábado' },
+    ideas: {
+      h2: 'Lo que publicaríamos este mes',
+      sub: 'Ejemplos que salen de tus propias propiedades.',
+      items: [
+        'La propiedad de la semana, en un reel',
+        'Recién publicada: fotos, valor y comuna',
+        'Requisitos para arrendar, en un carrusel',
+        'Cómo vender tu propiedad con nosotros',
+        'El barrio: metro, colegios y comercio cerca',
+        'Arrendada en una semana: el caso del mes',
+      ],
+    },
+    faq: [
+      { q: '¿Sirve si ya publico en portales?', a: 'Sí. Los portales siguen siendo tu vitrina; las redes llegan a quien todavía no está buscando y lo llevan a tu contacto directo.' },
+      { q: '¿Necesito videos de cada propiedad?', a: 'No. Con las fotos que ya tienes armamos reels y stories; si grabas un recorrido con el teléfono, mejor.' },
+    ],
+    final: { h2: 'Que la próxima propiedad se arriende desde tus redes.', sub: 'Cuéntanos de tu corredora por WhatsApp y te mostramos cómo trabajamos.' },
+    whatsapp: 'Hola, tengo una corredora de propiedades y quiero saber cómo trabajan con las redes.',
   },
   agencias: {
     name: 'Agencias de marketing',
@@ -440,6 +573,15 @@ const niches = {
         { t: 'Mensajes con respuestas automáticas', d: 'Comentarios y mensajes de cada marca en un inbox, con respuestas automáticas según tus reglas.' },
       ],
     },
+    savings: {
+      h2: 'Lo que tu agencia se ahorra',
+      items: [
+        { k: '1 vez', lbl: 'por cliente', d: 'Configuras cada marca una sola vez (kit, tono y estrategia) y desde ahí sale cada pieza del mes, en su identidad.' },
+        { k: '0', lbl: 'hojas en blanco', d: 'El calendario del mes llega armado. Tu equipo corrige y programa en vez de diseñar cada pieza desde cero.' },
+        { k: 'Solo', lbl: 'los clientes de mantención', d: 'Con piloto automático, publican cada semana sin que nadie los toque. Tu equipo se dedica a los que piden más.' },
+      ],
+    },
+    auto: { post: 'El carrusel educativo de la semana de cada cliente', reel: 'Un reel por cliente con sus colores y tipografías', story: 'La story que acompaña cada publicación' },
     ideas: {
       h2: 'Lo que sale de Kefy para cada cliente',
       sub: 'Todo dentro de la marca del cliente, listo para revisar.',
@@ -475,6 +617,9 @@ const es = {
     ideas: 'Ideas',
     offers: 'Precios',
     faq: 'Preguntas frecuentes',
+    savings: 'Tiempo y dinero',
+    /** Supuesto detrás de las horas de la sección de ahorro. */
+    savingsNote: 'Estimación con tres publicaciones por semana, a unos 40 minutos cada una si las haces tú.',
     /** Antes de la lista de ideas en la respuesta «¿qué publicar?». */
     examples: 'Por ejemplo: ',
   },
@@ -484,6 +629,14 @@ const es = {
     demo: 'Ver una demo de 15 minutos',
     serviceNote: (usd: string) => `USD ${usd} al mes · Partimos con una revisión de tus redes, sin costo`,
     newTab: '(se abre en una pestaña nueva)',
+  },
+  /** Sección «Lo configuras una vez» de cada rubro (piloto automático). */
+  auto: {
+    tag: 'Piloto automático',
+    h2: { service: 'Lo dejamos configurado una vez. Después, sale solo.', platform: 'Lo configuras una vez. Después, sale solo.' },
+    sub: 'Con tu marca y tu calendario definidos, Kefy crea posts, reels y stories cada semana y los publica en tus redes. Puedes revisarlos antes o dejarlos salir solos.',
+    formats: { post: 'Post', reel: 'Reel', story: 'Story' },
+    every: 'Cada semana',
   },
   offers,
   faqService,

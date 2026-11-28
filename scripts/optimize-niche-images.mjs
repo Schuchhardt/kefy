@@ -16,8 +16,8 @@ import { mkdir, readdir } from 'node:fs/promises';
 import { join, parse } from 'node:path';
 import sharp from 'sharp';
 
-const NICHES = ['dental', 'estetica', 'fitness', 'academias', 'turismo', 'hogar', 'agencias'];
-const OFFERS = ['platform', 'service'];
+const NICHES = ['dental', 'estetica', 'fitness', 'academias', 'turismo', 'hogar', 'inmobiliarias', 'agencias'];
+const OFFERS = ['platform', 'service', 'agency'];
 const PUBLIC = join(process.cwd(), 'public', 'landing');
 
 const src = process.argv[2];

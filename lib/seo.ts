@@ -14,7 +14,7 @@ import { SITE_URL, shareMetadata } from '@/lib/share-metadata';
  * los datos estructurados y en /llms.txt: los motores de respuesta favorecen
  * lo que dice cuándo se actualizó. Cámbiala cuando cambie la copy.
  */
-export const CONTENT_UPDATED = '2026-11-24';
+export const CONTENT_UPDATED = '2026-11-27';
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
