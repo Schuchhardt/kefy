@@ -17,10 +17,11 @@ import WhatsappLink from './WhatsappLink';
 
 // ─── Landing de un rubro ─────────────────────────────────────────────────────
 //
-// Siete secciones cortas, en el orden en que alguien que llega desde un correo
+// Nueve secciones cortas, en el orden en que alguien que llega desde un correo
 // decide: (1) esto es para mi rubro y me dice qué gano, (2) sí, eso me pasa,
-// (3) qué hacen exactamente, (4) cómo se vería en mi cuenta, (5) cuánto
-// cuesta, (6) dudas, (7) hablemos. Arriba, migas de pan a la home y a los
+// (3) qué hacen exactamente, (4) cuánto me ahorro en tiempo y dinero, (5) se
+// configura una vez y sale solo (posts, reels y stories), (6) cómo se vería en
+// mi cuenta, (7) cuánto cuesta, (8) dudas, (9) hablemos. Arriba, migas de pan a la home y a los
 // rubros; los demás rubros están en el pie. Sin vídeo ni demo animada: se
 // llega desde el móvil y tiene que cargar rápido.
 // Ver docs/landings-por-rubro.md y docs/seo-aeo.md.
@@ -29,6 +30,12 @@ const DOES_ICONS: Record<'service' | 'platform', IconName[]> = {
   service: ['calendar', 'target', 'inbox'],
   platform: ['brand', 'calendar', 'inbox'],
 };
+
+const AUTO_FORMATS: { key: 'post' | 'reel' | 'story'; icon: IconName }[] = [
+  { key: 'post', icon: 'post' },
+  { key: 'reel', icon: 'video' },
+  { key: 'story', icon: 'story' },
+];
 
 export default function NicheLanding({ id, lang }: { id: NicheId; lang: string }) {
   const landing = KEFY_COPY[lang] ?? KEFY_COPY.es;
@@ -209,7 +216,50 @@ export default function NicheLanding({ id, lang }: { id: NicheId; lang: string }
             </div>
           </section>
 
-          {/* 4. Cómo se vería en su cuenta: imagen del rubro + ideas */}
+          {/* 4. Lo que se ahorra: tiempo y dinero, con el supuesto a la vista */}
+          <section className="section" id="savings" aria-labelledby="savings-title">
+            <div className="container">
+              <div className="section-head reveal">
+                <span className="label">{copy.labels.savings}</span>
+                <h2 id="savings-title" className="h2">{niche.savings.h2}</h2>
+              </div>
+              <ul className="proof-grid niche-savings reveal">
+                {niche.savings.items.map((item) => (
+                  <li key={item.lbl} className="proof-item">
+                    <span className="proof-k">{item.k}</span>
+                    <span className="proof-lbl">{item.lbl}</span>
+                    <p className="proof-d">{item.d}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="niche-savings-note">{copy.labels.savingsNote}</p>
+            </div>
+          </section>
+
+          {/* 5. Se configura una vez y sale solo: un post, un reel y una story del rubro */}
+          <section className="section" id="autopilot" aria-labelledby="auto-title">
+            <div className="container">
+              <div className="section-head reveal">
+                <span className="label">{copy.auto.tag}</span>
+                <h2 id="auto-title" className="h2">{copy.auto.h2[offer]}</h2>
+                <p className="intro">{copy.auto.sub}</p>
+              </div>
+              <ul className="niche-auto reveal">
+                {AUTO_FORMATS.map(({ key, icon }) => (
+                  <li key={key} className="niche-auto-item">
+                    <span className="niche-auto-head">
+                      <Icon name={icon} size={18} className="niche-idea-ic" />
+                      {copy.auto.formats[key]}
+                      <span className="niche-auto-every">{copy.auto.every}</span>
+                    </span>
+                    <span className="niche-auto-text">{niche.auto[key]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {/* 6. Cómo se vería en su cuenta: imagen del rubro + ideas */}
           <section className="section" id="ideas" aria-labelledby="ideas-title">
             <div className="container niche-ideas-grid">
               <div className="niche-ideas-media reveal">
@@ -233,7 +283,7 @@ export default function NicheLanding({ id, lang }: { id: NicheId; lang: string }
             </div>
           </section>
 
-          {/* 5. Cuánto cuesta */}
+          {/* 7. Cuánto cuesta */}
           <OffersSection
             copy={copy}
             variant={isService ? 'service-first' : 'agency'}
@@ -241,7 +291,7 @@ export default function NicheLanding({ id, lang }: { id: NicheId; lang: string }
             lang={lang}
           />
 
-          {/* 6. Dudas: primero las preguntas como se las hacen a un buscador */}
+          {/* 8. Dudas: primero las preguntas como se las hacen a un buscador */}
           <section className="section" id="faq" aria-labelledby="faq-title">
             <div className="container niche-faq">
               <div className="section-head reveal">
@@ -252,7 +302,7 @@ export default function NicheLanding({ id, lang }: { id: NicheId; lang: string }
             </div>
           </section>
 
-          {/* 7. Hablemos */}
+          {/* 9. Hablemos */}
           <section className="final reveal" id="cta" aria-labelledby="final-title">
             <h2 id="final-title" className="h2">{niche.final.h2}</h2>
             <p>{niche.final.sub}</p>

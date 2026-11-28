@@ -9,6 +9,8 @@ import type { NichesCopy, PricedFaq } from '@/locales/es/niches';
 const offers = {
   h2: 'Two ways to keep your social media up to date',
   sub: 'We do it for you, or you do it yourself with the same platform we use.',
+  homeH2: 'Choose how to keep your social media up to date',
+  homeSub: 'Do it yourself with the platform, let us do it for you, or run several brands from one account.',
   whatsapp: 'Hi, I’d like to know how Kefy’s social media service works.',
   service: {
     label: 'We do it for you',
@@ -48,6 +50,19 @@ const offers = {
     proCta: 'Try it free',
     businessCta: 'See a 15-minute demo',
     note: '30 days free · No card · Cancel anytime',
+    card: {
+      label: 'Several brands',
+      title: 'For agencies',
+      from: 'From',
+      limits: (brands: string, members: string) => `Up to ${brands} brands and ${members} people on your team`,
+      features: [
+        'Each client with its own kit, tone and strategy',
+        'The month’s calendar ready for every brand',
+        'Comments and messages from every brand in one inbox',
+      ],
+      cta: 'See plans for agencies',
+      imageAlt: 'Two people at an agency review posts from several brands on a monitor',
+    },
   },
 };
 
@@ -112,6 +127,15 @@ const niches = {
         { t: 'We answer every enquiry', d: 'Prices, payment plans, insurance and check-ups, by message and in comments. Your team only gets people ready to book.' },
       ],
     },
+    savings: {
+      h2: 'What your clinic saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to plan, design and publish three pieces a week. That time goes back to the front desk and your patients.' },
+        { k: '7 days', lbl: 'with replies', d: 'Someone asking about an implant on a Saturday night gets an answer, instead of waiting until Monday and booking elsewhere.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top.' },
+      ],
+    },
+    auto: { post: 'This month’s promotion, with its end date', reel: 'A 20-second tour of the clinic', story: 'Open slots for a check-up this week' },
     ideas: {
       h2: 'What we would post this month',
       sub: 'Examples that come from your own clinic, no stock photos.',
@@ -165,6 +189,15 @@ const niches = {
         { t: 'We answer every enquiry', d: 'Prices, payment plans and availability, by message and in comments. Your team only gets people ready for a consultation.' },
       ],
     },
+    savings: {
+      h2: 'What your clinic saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to put together and publish three pieces a week between patients. That time goes back to your schedule.' },
+        { k: '7 days', lbl: 'with replies', d: 'Every question about prices or installments gets an answer, nights too, while the client is still deciding.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top.' },
+      ],
+    },
+    auto: { post: 'The seasonal plan, with its end date', reel: 'What a session looks like, start to finish', story: 'Consultation slots this week' },
     ideas: {
       h2: 'What we would post this month',
       sub: 'Examples that come from your own clinic.',
@@ -218,6 +251,15 @@ const niches = {
         { t: 'We answer every enquiry', d: 'Schedules, prices, memberships and the trial class. You only get people ready to come.' },
       ],
     },
+    savings: {
+      h2: 'What your studio saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to plan, film and publish three pieces a week. Those hours go back to your classes.' },
+        { k: '7 days', lbl: 'with replies', d: 'Whoever asks about the trial class gets an answer the same day, before signing up somewhere else.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top.' },
+      ],
+    },
+    auto: { post: 'This week’s schedule', reel: 'One minute of the reformer class', story: '3 spots left for Saturday’s trial class' },
     ideas: {
       h2: 'What we would post this month',
       sub: 'Examples that come from your own studio.',
@@ -271,6 +313,15 @@ const niches = {
         { t: 'We answer every enquiry', d: 'Prices, schedules, requirements and locations, by message and in comments. Your team only gets people ready to enrol.' },
       ],
     },
+    savings: {
+      h2: 'What your school saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to put together and publish three pieces a week for all your courses. Your team goes back to the students.' },
+        { k: '7 days', lbl: 'with replies', d: 'Prices, schedules and requirements answered at any hour, right in the weeks when enrollment is decided.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top.' },
+      ],
+    },
+    auto: { post: 'Start dates and seats for each course', reel: 'A day of classes on campus', story: 'The enrollment discount ends Friday' },
     ideas: {
       h2: 'What we would post this month',
       sub: 'Examples that come from your own school.',
@@ -324,6 +375,15 @@ const niches = {
         { t: 'We answer every enquiry', d: 'Dates, prices and amenities, always with the link to book with you.' },
       ],
     },
+    savings: {
+      h2: 'What your property saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to publish three pieces a week, right when high season leaves no time. You look after your guests.' },
+        { k: '7 days', lbl: 'with replies', d: 'Whoever asks about dates gets an answer with the direct booking link, without waiting for you to finish check-in.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top. Every direct booking is a commission you don’t pay.' },
+      ],
+    },
+    auto: { post: 'Your place this season', reel: 'From breakfast to the hot tub: a day of your stay', story: 'Availability for the next long weekend' },
     ideas: {
       h2: 'What we would post this month',
       sub: 'Examples that come from your own place.',
@@ -377,6 +437,15 @@ const niches = {
         { t: 'We answer and qualify', d: 'We ask for location, measurements and project type. You only get people who want the site visit.' },
       ],
     },
+    savings: {
+      h2: 'What your company saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to pick photos, write and publish three projects a week. You stay on site.' },
+        { k: '5', lbl: 'fewer questions per quote', d: 'Area, measurements, project type, timeline and budget arrive sorted before you pick up the phone.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top.' },
+      ],
+    },
+    auto: { post: 'Project of the week, with its materials', reel: 'Before and after of a kitchen', story: 'Site visits available in your area this week' },
     ideas: {
       h2: 'What we would post this month',
       sub: 'Examples that come from your own projects.',
@@ -395,6 +464,68 @@ const niches = {
     ],
     final: { h2: 'Let your finished projects bring in the next ones.', sub: 'Tell us about your company on WhatsApp and we’ll show you how we work.' },
     whatsapp: 'Hi, I have a home improvement company and I’d like to know how you handle social media.',
+  },
+  inmobiliarias: {
+    name: 'Real estate agencies',
+    card: 'Every new listing on social media with photos and video, and every viewing request answered.',
+    meta: {
+      title: 'Social media for real estate agencies and brokers | Kefy',
+      description: 'We post every listing with photos and video, run the ads and answer questions about price, fees and viewings. From USD 200 a month.',
+    },
+    hero: {
+      tag: 'For real estate agencies, brokers and developments',
+      h1: 'Every new listing, on social media the same week.',
+      em: 'And every viewing request, answered.',
+      sub: 'We post your listings with the photos you already have, make a reel and a story for each one, run the ads and answer whoever asks about price, fees or viewings.',
+    },
+    image: { alt: 'A real estate agent films a video tour of an apartment at dusk with her phone', ideasAlt: 'A couple looks at photos of rental apartments on a phone' },
+    aeo: {
+      what: 'What does Kefy do for a real estate agency?',
+      post: 'What should a real estate agency post on social media to get clients?',
+    },
+    pains: {
+      h2: 'What we see at many agencies',
+      items: [
+        { t: 'New listings take weeks to reach social media.', d: 'And by the time they’re posted, some are already rented.' },
+        { t: 'Every inquiry asks the same thing.', d: 'Price, fees, whether pets are allowed, when it can be viewed: always waiting for an answer.' },
+        { t: 'Every post looks the same.', d: 'One photo and the price: nothing that makes someone stop and look.' },
+      ],
+    },
+    does: {
+      h2: 'We take care of your social media',
+      items: [
+        { t: 'We post every listing', d: 'Photos, a reel and a story for each one, with its price, its neighborhood and what makes it different.' },
+        { t: 'We run your ads', d: 'Campaigns by area and property type that lead to your WhatsApp or your form.' },
+        { t: 'We answer every inquiry', d: 'Price, fees, requirements and viewing times. Your team gets the people who already want a viewing.' },
+      ],
+    },
+    savings: {
+      h2: 'What your agency saves',
+      items: [
+        { k: '8 h', lbl: 'a month, approx.', d: 'What it takes to put together and publish three pieces a week with your new listings. Your team goes back to showing properties.' },
+        { k: '7 days', lbl: 'with replies', d: 'Someone asking about an apartment on a Sunday night gets an answer, before writing to another agent.' },
+        { k: '1', lbl: 'flat monthly fee', d: 'Posts, ads and replies for USD 200, without adding someone to the team or paying for design on top.' },
+      ],
+    },
+    auto: { post: 'Just listed: photos, price and neighborhood', reel: 'The tour of the listing of the week', story: 'Viewings available this Saturday' },
+    ideas: {
+      h2: 'What we’d post this month',
+      sub: 'Examples that come from your own listings.',
+      items: [
+        'The listing of the week, in a reel',
+        'Just listed: photos, price and neighborhood',
+        'Requirements to rent, in a carousel',
+        'How to sell your property with us',
+        'The neighborhood: transit, schools and shops nearby',
+        'Rented in a week: the case of the month',
+      ],
+    },
+    faq: [
+      { q: 'Does it help if I already post on listing portals?', a: 'Yes. Portals are still your storefront; social media reaches people who aren’t searching yet and brings them to your direct contact.' },
+      { q: 'Do I need videos of every listing?', a: 'No. We make reels and stories from the photos you already have; if you film a walkthrough with your phone, even better.' },
+    ],
+    final: { h2: 'Let your next listing get rented from your social media.', sub: 'Tell us about your agency on WhatsApp and we’ll show you how we work.' },
+    whatsapp: 'Hi, I run a real estate agency and I’d like to know how you handle social media.',
   },
   agencias: {
     name: 'Marketing agencies',
@@ -430,6 +561,15 @@ const niches = {
         { t: 'Messages with auto-replies', d: 'Each brand’s comments and messages in one inbox, with auto-replies based on your rules.' },
       ],
     },
+    savings: {
+      h2: 'What your agency saves',
+      items: [
+        { k: 'Once', lbl: 'per client', d: 'You set up each brand a single time (kit, tone and strategy) and every piece of the month comes from there, in its identity.' },
+        { k: '0', lbl: 'blank pages', d: 'The month’s calendar arrives ready. Your team edits and schedules instead of designing every piece from scratch.' },
+        { k: 'Hands-off', lbl: 'maintenance clients', d: 'With autopilot they publish every week without anyone touching them. Your team focuses on the clients who need more.' },
+      ],
+    },
+    auto: { post: 'Each client’s educational carousel of the week', reel: 'A reel per client in its colors and fonts', story: 'The story that goes with each post' },
     ideas: {
       h2: 'What Kefy produces for each client',
       sub: 'All inside the client’s brand, ready to review.',
@@ -464,6 +604,9 @@ const en: NichesCopy = {
     ideas: 'Ideas',
     offers: 'Pricing',
     faq: 'FAQ',
+    savings: 'Time and money',
+    /** Supuesto detrás de las horas de la sección de ahorro. */
+    savingsNote: 'Estimate based on three posts a week, at about 40 minutes each if you do them yourself.',
     /** Antes de la lista de ideas en la respuesta «¿qué publicar?». */
     examples: 'For example: ',
   },
@@ -473,6 +616,13 @@ const en: NichesCopy = {
     demo: 'See a 15-minute demo',
     serviceNote: (usd: string) => `USD ${usd} a month · We start with a free review of your accounts`,
     newTab: '(opens in a new tab)',
+  },
+  auto: {
+    tag: 'Autopilot',
+    h2: { service: 'We set it up once. Then it runs on its own.', platform: 'You set it up once. Then it runs on its own.' },
+    sub: 'With your brand and your calendar in place, Kefy creates posts, reels and stories every week and publishes them to your accounts. You can review them first or let them go out on their own.',
+    formats: { post: 'Post', reel: 'Reel', story: 'Story' },
+    every: 'Every week',
   },
   offers,
   faqService,

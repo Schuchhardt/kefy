@@ -152,7 +152,7 @@ export default async function LandingPage({
 
         <main>
           <Hero lang={lang} copy={copy.hero} cta={copy.cta} demoCopy={copy.demo} />
-          <HowSection copy={copy.how} />
+          <HowSection copy={copy.how} lang={lang} />
 
           <div style={{ position: 'relative', background: 'radial-gradient(ellipse at top, rgba(198,255,75,0.08) 0%, transparent 60%), #08080A' }}>
             <OffersSection

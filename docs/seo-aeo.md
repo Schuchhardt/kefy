@@ -60,6 +60,13 @@ datos estructurados que digan lo mismo que el texto.
 
 ## Reglas para el contenido (AEO)
 
+0. **Texto oculto en el hero, con cuidado.** El hero de la home muestra solo
+   el titular y una línea; la descripción completa (`hero.seo`) y el público
+   (`hero.tag`) van en el HTML con `sr-only`. Es legítimo porque lo leen también
+   los lectores de pantalla y dice lo mismo que «Cómo funciona», justo debajo.
+   Nunca meter ahí palabras clave sueltas, rubros o promesas que la página no
+   muestra: Google lo trata como texto oculto (*cloaking*) y penaliza.
+
 1. **Respuesta primero.** Cada pregunta frecuente responde en la primera frase;
    el detalle va después. Las preguntas se escriben como se las haría alguien a
    un buscador («¿Qué publicar en las redes de una clínica dental?»).

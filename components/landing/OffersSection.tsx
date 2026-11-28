@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import SignupButton from './SignupButton';
 import WhatsappLink from './WhatsappLink';
 import {
   MANAGED_SERVICE_PRICE_USD, PLAN_LIMITS, PLAN_PRICES_USD, formatPlanNumber, planHighlights, planName,
 } from '@/lib/plans';
-import { OFFER_IMAGES } from '@/lib/niches';
+import { OFFER_IMAGES, nichePath } from '@/lib/niches';
 import type { NichesCopy } from '@/locales/es/niches';
 import type { OfferCopy } from '@/types/locales';
 
@@ -17,7 +18,8 @@ import type { OfferCopy } from '@/types/locales';
 // decía «nos encargamos de tus redes» encontraba «Probar gratis». Esta sección
 // pone las dos ofertas lado a lado.
 //
-// - `platform-first`: la home (la plataforma destacada).
+// - `platform-first`: la home (la plataforma destacada), con una tercera
+//   tarjeta para agencias y equipos con varias marcas (enlaza a su página).
 // - `service-first`: los rubros a los que se les ofrece el servicio.
 // - `agency`: agencias; Pro y Business con los topes de lib/plans.ts.
 
@@ -138,16 +140,36 @@ export default function OffersSection({ copy, variant, whatsapp, lang, more }: P
     />
   );
 
+  // Tercera tarjeta de la home: varias marcas (Pro y Business). Lleva a la
+  // página de agencias, que compara los dos planes.
+  const card = copy.offers.agency.card;
+  const agency = serviceFirst ? null : (
+    <OfferCard
+      key="agency"
+      offer={{
+        label: card.label,
+        title: card.title,
+        from: card.from,
+        features: [card.limits(num(PLAN_LIMITS.business.brands), num(PLAN_LIMITS.business.members)), ...card.features],
+        note: copy.offers.agency.note,
+      }}
+      price={copy.offers.agency.price(num(PLAN_PRICES_USD.pro))}
+      featured={false}
+      image={{ src: OFFER_IMAGES.agency, alt: card.imageAlt }}
+      action={<Link href={nichePath('agencias', lang)} className={btn(false)}>{card.cta}</Link>}
+    />
+  );
+
   return (
     <section className="section" id="offers" aria-labelledby="offers-title">
       <div className="container">
         <div className="section-head reveal">
           <span className="label">{copy.labels.offers}</span>
-          <h2 id="offers-title" className="h2">{copy.offers.h2}</h2>
-          <p className="intro">{copy.offers.sub}</p>
+          <h2 id="offers-title" className="h2">{serviceFirst ? copy.offers.h2 : copy.offers.homeH2}</h2>
+          <p className="intro">{serviceFirst ? copy.offers.sub : copy.offers.homeSub}</p>
         </div>
-        <div className="offers-grid reveal">
-          {serviceFirst ? [service, platform] : [platform, service]}
+        <div className={`offers-grid${agency ? ' offers-grid--3' : ''} reveal`}>
+          {serviceFirst ? [service, platform] : [platform, service, agency]}
         </div>
         {more && (
           <p className="offers-more">
