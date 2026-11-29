@@ -293,6 +293,9 @@ export async function connectOAuthAccount(
         zernio_account_id: match.id,
         status:            'active',
         status_reason:     null,
+        // Sin esto el motivo de la desconexión anterior seguía en la fila y
+        // reaparecía junto a cualquier problema posterior (p. ej. missing_in_zernio).
+        status_detail:     null,
       },
       { onConflict: 'brand_id,platform,external_id' },
     )
