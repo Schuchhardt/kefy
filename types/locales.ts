@@ -86,22 +86,22 @@ export interface KefyCopy {
   demo: {
     ariaLabel: string;
     pause: string; play: string;
-    creationStepsLong: string[];
-    progressLabel: string;
-    contextProduct: string;
+    /** Los tres pasos: conectar redes, crear contenido, piloto automático. */
+    steps: [string, string, string];
+    stepHints: [string, string, string];
+    brandName: string;
     brandHandle: string;
-    brandLogoSrc: string;
-    brandProductSrc: string;
-    productAlt: string;
-    instagramNow: string;
-    likesLabel: string;
-    commentPostCaption: string;
-    imageGenerating: string;
-    imageReady: string;
-    statusGenerating: string;
-    statusAssembling: string;
-    postPublished: string;
-    postScheduledFor: string;
+    /** Instagram, TikTok y Facebook, en ese orden. */
+    networks: [string, string, string];
+    connect: string; connecting: string; connected: string;
+    formatPost: string; formatReel: string; formatStory: string;
+    creating: string; approved: string;
+    postAlts: [string, string];
+    reelAlt: string;
+    autopilot: string; weekly: string; monthly: string;
+    /** Lunes a domingo. */
+    days: [string, string, string, string, string, string, string];
+    autopilotFilling: string; autopilotOn: string;
   };
   how: {
     tag: string; h2: string; steps: Step[]; closer: string[];
@@ -110,6 +110,8 @@ export interface KefyCopy {
     /** Aviso bajo las capturas: la marca es de ejemplo. */
     shotNote: string;
   };
+  /** Sección de automatizaciones de la home: solo lo que existe hoy. */
+  automations: { tag: string; h2: string; sub: string; items: { t: string; d: string }[]; note: string };
   channels: { h3: string[]; sub: string; items: string[]; };
   testi: { tag: string; h2: string; sub: string; proof: ProofPoint[]; };
   pricing: {
