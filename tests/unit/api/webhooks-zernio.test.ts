@@ -385,6 +385,19 @@ describe('POST /api/webhooks/zernio — cuentas y reglas de autopilot', () => {
     expect(db.rows('kefy_social_accounts')[0].status_reason).toBe('account_mismatch');
   });
 
+  it('account.connected no reactiva una cuenta revocada por apuntar a otra', async () => {
+    db.seed('kefy_social_accounts', [{
+      id: 'acc2', org_id: 'o1', brand_id: 'b2', platform: 'instagram', username: 'otra',
+      zernio_account_id: 'z1', status: 'revoked', status_reason: 'account_mismatch',
+    }]);
+    db.rows('kefy_social_accounts')[0].status = 'revoked';
+
+    await send({ event: 'account.connected', account: { accountId: 'z1', platform: 'instagram', username: 'cafe' } });
+    const [acc1, acc2] = db.rows('kefy_social_accounts');
+    expect(acc1).toMatchObject({ status: 'active', status_reason: null });
+    expect(acc2).toMatchObject({ status: 'revoked', status_reason: 'account_mismatch' });
+  });
+
   it('un post rechazado porque la cuenta está desconectada la marca así', async () => {
     db.seed('kefy_scheduled_posts', [{ id: 'sp1', zernio_post_id: 'zp1', social_account_id: 'acc1', status: 'scheduled' }]);
     const error = 'Account 6adfd4430f388a8148773d4e (instagram "cafe") is disconnected and cannot be posted to. '
