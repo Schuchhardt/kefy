@@ -13,6 +13,7 @@ import enCommon from '@/locales/en/common';
 import Nav from '@/components/landing/Nav';
 import Hero from '@/components/landing/Hero';
 import HowSection from '@/components/landing/HowSection';
+import AutomationsSection from '@/components/landing/AutomationsSection';
 import OffersSection from '@/components/landing/OffersSection';
 import NicheGrid from '@/components/landing/NicheGrid';
 import Testimonials from '@/components/landing/Testimonials';
@@ -34,7 +35,7 @@ export async function generateMetadata({
   return pageMetadata(lang, { title, description, path: (l) => `/${l}` });
 }
 
-// Siete secciones: demo → cómo funciona → las dos ofertas (plataforma o «lo
+// Ocho secciones: demo → cómo funciona → automatizaciones → las dos ofertas (plataforma o «lo
 // hacemos nosotros») → rubros → redes y prueba → preguntas frecuentes → CTA final.
 //
 // Antes eran ocho (problema, marca, piloto automático y precios resumidos):
@@ -153,6 +154,7 @@ export default async function LandingPage({
         <main>
           <Hero lang={lang} copy={copy.hero} cta={copy.cta} demoCopy={copy.demo} />
           <HowSection copy={copy.how} lang={lang} />
+          <AutomationsSection copy={copy.automations} />
 
           <div style={{ position: 'relative', background: 'radial-gradient(ellipse at top, rgba(198,255,75,0.08) 0%, transparent 60%), #08080A' }}>
             <OffersSection
