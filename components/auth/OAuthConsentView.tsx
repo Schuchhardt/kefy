@@ -16,6 +16,7 @@ import Notice from '@/components/ui/Notice';
 import Icon from '@/components/ui/icons';
 import esAuth from '@/locales/es/auth';
 import enAuth from '@/locales/en/auth';
+import { logoutRequest } from '@/lib/logout-request';
 
 type Scope = 'read' | 'write' | 'publish';
 const SCOPES: readonly Scope[] = ['read', 'write', 'publish'];
@@ -113,7 +114,7 @@ export default function OAuthConsentView({ lang, query }: { lang: string; query:
   }
 
   async function switchAccount() {
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    await logoutRequest();
     const next = `/${lang}/oauth/authorize?${query}`;
     router.push(`/${lang}/login?${new URLSearchParams({ next })}`);
   }

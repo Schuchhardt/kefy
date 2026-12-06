@@ -303,6 +303,8 @@ export async function writeStoryVideoScript(
     .eq('id', item.id);
 
   if (error) {
+    // El guion no se guarda ni se devuelve: no se cobra.
+    await refund();
     reportError(new Error(error.message), { route: PATCH_ROUTE, service: 'supabase', auth: ctx.auth, extra: { itemId: item.id } });
     throw new ServiceError('unavailable', 500, 'Failed to save story video script').markReported();
   }

@@ -269,7 +269,11 @@ export async function POST(req: NextRequest) {
       );
     }
     console.log(`[reel/render POST] stale render discarded (${outcome.reason}) — re-triggering`);
-    target.metadata = {};
+    // Solo se quitan los punteros del render muerto (como markNotRendered):
+    // el resto de la metadata (created_via, image_text, variant_group_id…)
+    // se conserva.
+    const { lambda_render_id: _id, lambda_bucket: _bucket, lambda_started_at: _started, ...rest } = target.metadata;
+    target.metadata = rest;
   }
   // Backward compat: old items rendered via Mux
   if (target.muxPlaybackId) {
