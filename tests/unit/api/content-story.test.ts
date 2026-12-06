@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { fakeRpc, resetQuotaState, resetSubscriptionState } from '../helpers/quota';
+import { fakeRpc, refundCount, resetQuotaState, resetSubscriptionState } from '../helpers/quota';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -217,6 +217,43 @@ describe('PATCH /api/content/story', () => {
 
     const res = await PATCH(makeReq('PATCH', {}));
     expect(res.status).toBe(422);
+  });
+
+  it('devuelve 400 con un body null', async () => {
+    const { PATCH } = await import('@/app/api/content/story/route');
+    vi.mocked(getAuthFromRequest).mockResolvedValueOnce(mockAuth as never);
+
+    const res = await PATCH(makeReq('PATCH', null));
+    expect(res.status).toBe(400);
+  });
+
+  it('devuelve el crédito si no se puede guardar el guion', async () => {
+    const { PATCH } = await import('@/app/api/content/story/route');
+    vi.mocked(getAuthFromRequest).mockResolvedValueOnce(mockAuth as never);
+
+    const itemChain = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: { id: 'story-1', content_type: 'story', channel: 'instagram', body: 'Texto', title: null, image_url: null, metadata: {}, brand_id: 'brand-1' },
+        error: null,
+      }),
+    };
+    const updateChain = { update: vi.fn().mockReturnThis(), eq: vi.fn().mockResolvedValue({ error: { message: 'db down' } }) };
+    mockSupabaseClient.from
+      .mockReturnValueOnce(itemChain)
+      .mockReturnValueOnce(mockBrandKitChain())
+      .mockReturnValueOnce(updateChain);
+    vi.mocked(generateVideoScript).mockResolvedValueOnce({
+      script: normalizeVideoScript({
+        scenes: [{ duration_seconds: 3, speaker: 'narrator', line: 'Hola', on_screen_text: 'Uno', visual: { kind: 'still', image_prompt: 'p' } }],
+      }, 'es'),
+      model: 'claude-opus-4-5', tokensUsed: 10,
+    });
+
+    const res = await PATCH(makeReq('PATCH', { itemId: 'story-1' }));
+    expect(res.status).toBe(500);
+    expect(refundCount()).toBe(1);
   });
 
   it('devuelve 404 si el item no existe', async () => {
