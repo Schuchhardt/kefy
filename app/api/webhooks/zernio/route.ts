@@ -385,10 +385,14 @@ async function handleAccountConnected(db: DB, data: Data) {
   if (str(data.token_expires_at)) updates.token_expires_at = data.token_expires_at;
 
   const before = await accountsByZernioId(db, zernioAccountId);
+  // Una fila revocada por `account_mismatch` apunta a otra cuenta de la que
+  // muestra Kefy: reconectar ese id no la arregla y reactivarla volvía a
+  // ofrecerla para publicar en el perfil equivocado (hasta el cron diario).
   const { error } = await db
     .from('kefy_social_accounts')
     .update(updates)
-    .eq('zernio_account_id', zernioAccountId);
+    .eq('zernio_account_id', zernioAccountId)
+    .or('status_reason.is.null,status_reason.neq.account_mismatch');
   if (error) throw new Error(`account.connected: ${error.message}`);
 
   // Las reglas de autopilot que la perdieron la recuperan y, si se habían

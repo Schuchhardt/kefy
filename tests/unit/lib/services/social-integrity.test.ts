@@ -114,6 +114,14 @@ describe('connectOAuthAccount', () => {
     expect(new Date(rule().next_run_at as string).getTime()).toBeGreaterThan(Date.now());
   });
 
+  it('reconectar una cuenta desconectada borra el motivo de la desconexión', async () => {
+    seedAccount({ zernio_account_id: 'z-9', external_id: 'z-9', status: 'revoked', status_reason: 'disconnected', status_detail: 'Token vencido' });
+    zernio.listAccounts.mockResolvedValue([zAccount('z-9', 'acme')]);
+    await connectOAuthAccount(ctx, { platform: 'instagram', accountId: 'z-9', username: 'acme' });
+    expect(accounts()).toHaveLength(1);
+    expect(accounts()[0]).toMatchObject({ status: 'active', status_reason: null, status_detail: null });
+  });
+
   it('conectar otra cuenta de la misma red no toca la regla', async () => {
     seedRule({ status: 'paused', paused_reason: 'no_accounts', social_account_ids: [], lost_accounts: [{ platform: 'instagram', username: 'acme' }] });
     zernio.listAccounts.mockResolvedValue([zAccount('z-9', 'otra')]);
