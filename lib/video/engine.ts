@@ -340,12 +340,14 @@ async function failStep(
     }
     return;
   }
-  const wasCharged = step.charged;
   const won = await updateStep(db, step, {
-    status: 'failed', handle: null, error, charged: false, finished_at: new Date(now).toISOString(),
+    status: 'failed', handle: null, error, finished_at: new Date(now).toISOString(),
   }, 'running');
   if (!won) return;
-  if (wasCharged) await refundCredits(job.org_id, TOOL_CREDIT_OPERATION[step.tool], chargedAt(step.started_at, now));
+  // El reembolso se reclama aparte (`charged = true` → false), como en
+  // refundChargedSteps: si el trabajo se canceló mientras este paso corría,
+  // cancelVideoJob ya devolvió su crédito y el `charged` en memoria está viejo.
+  await refundStepCharge(db, job, step, now);
   reportError(new Error(error), {
     route: 'lib/video/engine', service: step.tool,
     extra: { jobId: job.id, step: step.key, attempts: step.attempts },
@@ -559,6 +561,18 @@ async function refundChargedSteps(db: Db, job: Pick<JobRow, 'id' | 'org_id'>, st
     });
   }
   return rows.length;
+}
+
+/** Devuelve el crédito de un paso solo si esta vuelta reclama su `charged`. */
+async function refundStepCharge(db: Db, job: Pick<JobRow, 'org_id'>, step: StepRow, now: number): Promise<void> {
+  const { data } = await db.from('kefy_video_steps')
+    .update({ charged: false })
+    .eq('id', step.id)
+    .eq('charged', true)
+    .select('id');
+  step.charged = false;
+  if (!data?.length) return;
+  await refundCredits(job.org_id, TOOL_CREDIT_OPERATION[step.tool], chargedAt(step.started_at, now));
 }
 
 /**
