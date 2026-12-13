@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
-import { fakeRpc, resetQuotaState, resetSubscriptionState } from '../helpers/quota';
+import { fakeRpc, refundCount, resetQuotaState, resetSubscriptionState } from '../helpers/quota';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -283,6 +283,22 @@ describe('POST /api/content/reel', () => {
     expect(body.requested_variant_count).toBe(2);
     expect(body.variants).toHaveLength(1);
     expect(body.variants[0].itemId).toBe('reel-a');
+  });
+
+  it('con variant_count:2, si la primera variante falla se devuelve también el crédito de la segunda', async () => {
+    const { POST } = await import('@/app/api/content/reel/route');
+    vi.mocked(getAuthFromRequest).mockResolvedValueOnce(mockAuth as never);
+    vi.mocked(getBrandFromRequest).mockResolvedValueOnce({ brand: mockBrand });
+    mockSupabaseClient.from.mockReturnValueOnce(mockBrandKitChain());
+
+    vi.mocked(generateVideoScript)
+      .mockRejectedValueOnce(new Error('AI down'))
+      .mockResolvedValueOnce(scriptResult(3, 'Hook B', [], 1));
+
+    const res = await POST(makeReq({ topic: 'Tutorial', generate_images: false, variant_count: 2 }));
+    expect(res.status).toBe(502);
+    // Las dos variantes se cobraron y ninguna se guarda: se devuelven las dos.
+    expect(refundCount()).toBe(2);
   });
 
   it('persiste el item con content_type=reel y devuelve 201', async () => {
