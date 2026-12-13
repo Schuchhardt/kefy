@@ -4,6 +4,7 @@ import { getAuthFromRequest } from '@/lib/auth';
 import { boostPost } from '@/lib/zernio';
 import type { ZernioBoostObjective } from '@/types/social';
 import { getBrandFromRequest } from '@/lib/brands';
+import { requireActiveSubscription } from '@/lib/subscription';
 
 const VALID_OBJECTIVES = new Set<ZernioBoostObjective>(['reach', 'engagement', 'traffic', 'leads']);
 
@@ -81,6 +82,11 @@ export async function POST(req: NextRequest) {
   if (!['owner', 'admin'].includes(auth.role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
+
+  // Promocionar es «crear», como publicar o programar: sin suscripción activa
+  // (mes gratis vencido, cancelada, impaga) no se lanza un anuncio.
+  const blocked = await requireActiveSubscription(auth.orgId);
+  if (blocked) return blocked;
 
   const { brand: postBrand, setCookieHeader: postCookieHeader } = await getBrandFromRequest(req, auth);
   if (!postBrand) return NextResponse.json({ error: 'No brand found' }, { status: 404 });

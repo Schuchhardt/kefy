@@ -194,13 +194,16 @@ export async function generateRendition(
   // se devuelven todas.
   const orgId = ctx.auth.orgId;
   let pendingImageCharges = 0;
+  // Imágenes cobradas que ya se subieron: si después falla el guardado de la
+  // rendición, tampoco llegan al usuario y se devuelven.
+  let deliveredImages = 0;
   const chargeImage = async (): Promise<boolean> => {
     const credits = await consumeCredits(orgId, ctx.auth.plan, 'image').catch(() => null);
     if (!credits?.allowed) return false;
     pendingImageCharges++;
     return true;
   };
-  const imageDelivered = () => { pendingImageCharges--; };
+  const imageDelivered = () => { pendingImageCharges--; deliveredImages++; };
   const refundAll = async () => {
     await refundText();
     for (; pendingImageCharges > 0; pendingImageCharges--) await refundCredits(orgId, 'image');
@@ -315,6 +318,7 @@ export async function generateRendition(
 
     if (upsertError || !rendition) {
       await refundAll();
+      for (; deliveredImages > 0; deliveredImages--) await refundCredits(orgId, 'image');
       reportError(new Error(`rendition upsert error: ${upsertError?.message ?? 'no row'}`), {
         route: ROUTE, auth: ctx.auth, service: 'supabase', extra: { itemId, format },
       });

@@ -18,6 +18,7 @@ import { syncComments, syncInbox } from '@/lib/services/inbox';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_RANGE_DAYS = 366;
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -45,7 +46,10 @@ function resolveRange(ctx: ToolContext, from?: string, to?: string): { from: str
       `El rango no puede superar ${MAX_RANGE_DAYS} días`,
       `The range cannot exceed ${MAX_RANGE_DAYS} days`));
   }
-  return { from: new Date(fromMs).toISOString(), to: new Date(toMs).toISOString() };
+  // `to` solo con fecha («2026-11-30») se lee como medianoche UTC: el `lte`
+  // dejaba fuera todo ese último día. Se toma hasta el final del día.
+  const toEnd = to && DATE_ONLY.test(to.trim()) ? toMs + DAY_MS - 1 : toMs;
+  return { from: new Date(fromMs).toISOString(), to: new Date(toEnd).toISOString() };
 }
 
 function dashboardLink(ctx: ToolContext): ToolLink {

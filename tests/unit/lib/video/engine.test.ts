@@ -269,6 +269,20 @@ describe('advanceVideoJob', () => {
     expect(refunded()).toBe(C.animation + C.video);
   });
 
+  it('un paso que falla mientras se cancela el trabajo no devuelve dos veces su crédito', async () => {
+    const jobId = await newJob();
+    await advanceVideoJob(db.client, jobId);   // animación en curso, cobrada
+    step('anim_s1').attempts = MAX_STEP_ATTEMPTS;   // último intento
+    // Mientras esta vuelta consulta la animación, otra petición cancela el trabajo.
+    pollBehavior.animate_image = async () => {
+      await cancelVideoJob(db.client, { id: jobId, org_id: 'org-1' }, 'superseded');
+      return { status: 'failed', error: 'model error' };
+    };
+    await advanceVideoJob(db.client, jobId);
+    expect(step('anim_s1')).toMatchObject({ status: 'failed', charged: false });
+    expect(refunded()).toBe(C.animation + C.video);
+  });
+
   it('una pieza borrada cancela el trabajo y devuelve el montaje prepagado', async () => {
     const jobId = await newJob();
     db.rows('kefy_content_items').length = 0;
