@@ -39,12 +39,17 @@ vi.mock('@/lib/auth', async (importOriginal) => {
   return { ...actual, getAuthFromRequest: vi.fn() };
 });
 
+vi.mock('@/lib/brands', () => ({
+  getBrandFromRequest: vi.fn(),
+}));
+
 vi.mock('@/lib/ai', () => ({
   generateSlideText: vi.fn(),
 }));
 
 import { getAuthFromRequest } from '@/lib/auth';
 import { generateSlideText } from '@/lib/ai';
+import { getBrandFromRequest } from '@/lib/brands';
 
 const mockAuth = { userId: 'u1', orgId: 'org-1', role: 'owner', plan: 'pro' };
 
@@ -67,7 +72,10 @@ function mockBrandKitChain(data: unknown = { name: 'Marca', tagline: null, tone:
 const okResult = { title: 'Nuevo título', body: 'Nuevo cuerpo', model: 'claude-opus-4-5', tokensUsed: 12 };
 
 describe('POST /api/content/slide-text', () => {
-  beforeEach(() => { vi.resetAllMocks(); resetQuotaState(); resetSubscriptionState(); });
+  beforeEach(() => {
+    vi.resetAllMocks(); resetQuotaState(); resetSubscriptionState();
+    vi.mocked(getBrandFromRequest).mockResolvedValue({ brand: { id: 'brand-2', org_id: 'org-1' } } as never);
+  });
 
   it('devuelve 401 sin auth', async () => {
     const { POST } = await import('@/app/api/content/slide-text/route');
@@ -147,5 +155,18 @@ describe('POST /api/content/slide-text', () => {
 
     const res = await POST(makeReq({ title: 'T' }));
     expect(res.status).toBe(502);
+  });
+
+  it('lee el kit de la marca activa, no el de cualquier marca de la org', async () => {
+    const { POST } = await import('@/app/api/content/slide-text/route');
+    vi.mocked(getAuthFromRequest).mockResolvedValueOnce(mockAuth as never);
+    const chain = mockBrandKitChain({ name: 'Marca 2', tagline: null, tone: ['cercano'] });
+    mockSupabaseClient.from.mockReturnValueOnce(chain);
+    vi.mocked(generateSlideText).mockResolvedValueOnce(okResult);
+
+    const res = await POST(makeReq({ title: 'T' }));
+    expect(res.status).toBe(200);
+    expect(chain.eq).toHaveBeenCalledWith('brand_id', 'brand-2');
+    expect(chain.eq).toHaveBeenCalledWith('org_id', 'org-1');
   });
 });

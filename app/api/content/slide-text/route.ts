@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServer } from '@/lib/supabase';
 import { getAuthFromRequest } from '@/lib/auth';
+import { getBrandFromRequest } from '@/lib/brands';
 import { guardAiRequest } from '@/lib/ai-guard';
 import { reportError } from '@/lib/observability';
 import { generateSlideText } from '@/lib/ai';
@@ -48,12 +49,19 @@ export async function POST(req: NextRequest) {
     ? (input.channel as ContentChannel)
     : 'generic';
 
+  // El kit es 1:1 con la marca: filtrar solo por org_id con maybeSingle() da
+  // error (varias filas) en cuanto la organización tiene más de una marca, y el
+  // texto salía sin el nombre ni el tono de la marca. Se usa la marca activa.
+  const { brand } = await getBrandFromRequest(req, auth);
   const db = createSupabaseServer();
-  const { data: brandKit } = await db
-    .from('kefy_brand_kits')
-    .select('name, tagline, tone')
-    .eq('org_id', auth.orgId)
-    .maybeSingle();
+  const { data: brandKit } = brand
+    ? await db
+      .from('kefy_brand_kits')
+      .select('name, tagline, tone')
+      .eq('brand_id', brand.id)
+      .eq('org_id', auth.orgId)
+      .maybeSingle()
+    : { data: null };
 
   const language: 'es' | 'en' = input.language === 'en' ? 'en' : 'es';
 

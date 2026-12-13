@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { logoutRequest } from '@/lib/logout-request';
 
 interface User {
   id: string;
@@ -122,7 +123,7 @@ export function AuthProvider({ children, lang }: { children: ReactNode; lang: st
   }, []);
 
   const logout = useCallback(async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await logoutRequest();
     // El service worker cachea páginas públicas; al cerrar sesión se limpia
     // todo por si quedó algo del usuario anterior.
     navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_CACHES' });
