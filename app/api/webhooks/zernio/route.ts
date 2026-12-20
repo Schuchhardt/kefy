@@ -174,13 +174,26 @@ function runAfterResponse(task: () => Promise<unknown>, extra: Record<string, un
 }
 
 // Resolve internal social account by zernio_account_id
+//
+// zernio_account_id no es único: la misma cuenta de la red conectada en dos
+// marcas de la organización deja dos filas con el mismo id (ver
+// disconnectSocialAccount). Con maybeSingle() eso era un error ignorado y se
+// perdían todos los DMs y comentarios de esa cuenta. Se elige una sola fila,
+// de forma estable (la activa más antigua), para guardar el evento y correr
+// las reglas una vez.
 async function resolveAccount(db: DB, zernioAccountId: string) {
-  const { data } = await db
+  const { data, error } = await db
     .from('kefy_social_accounts')
-    .select('id, org_id, brand_id')
+    .select('id, org_id, brand_id, status')
     .eq('zernio_account_id', zernioAccountId)
-    .maybeSingle();
-  return data;
+    .order('created_at', { ascending: true });
+  if (error) {
+    reportError(new Error(error.message), { route: 'POST /api/webhooks/zernio', service: 'supabase' });
+    return null;
+  }
+  const rows = (data ?? []) as Array<{ id: string; org_id: string; brand_id: string | null; status?: string | null }>;
+  const row = rows.find((r) => r.status === 'active') ?? rows[0];
+  return row ? { id: row.id, org_id: row.org_id, brand_id: row.brand_id } : null;
 }
 
 // ─── Post handlers ─────────────────────────────────────────────────────────────
