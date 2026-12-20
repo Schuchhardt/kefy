@@ -1114,7 +1114,15 @@ export async function publishReadyAutopilotReels(now: Date = new Date()): Promis
       .select('id');
     if (!claimed?.length) continue;
 
-    const { data: rule } = await db.from('kefy_autopilot_rules').select('*').eq('id', pending.rule_id).maybeSingle();
+    const { data: rule, error: ruleError } = await db
+      .from('kefy_autopilot_rules').select('*').eq('id', pending.rule_id).maybeSingle();
+    if (ruleError) {
+      // Un fallo de lectura no es una regla borrada: cancelar aquí perdía un
+      // reel ya pagado y listo. Se devuelve a 'waiting' para la próxima vuelta.
+      reportError(new Error(ruleError.message), { route: 'lib/services/autopilot', service: 'supabase', extra: { itemId: item.id } });
+      await mergeItemMetadata(db, item.id, { autopilot_publish: { ...pending, status: 'waiting' } });
+      continue;
+    }
     const ruleRow = rule ? withDefaults(rule as AutopilotRuleRow) : null;
     const base = { rule_id: pending.rule_id, rule_name: ruleRow?.name ?? '', format: 'reel' as const, content_item_id: item.id };
     const attempts = pending.attempts ?? 1;
