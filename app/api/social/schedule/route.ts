@@ -22,8 +22,12 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status');
-  const limit  = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 100);
-  const offset = Math.max(parseInt(searchParams.get('offset') ?? '0', 10), 0);
+  // `?limit=abc` o `?limit=0` daban NaN o un rango vacío que PostgREST rechaza
+  // (500): un valor no numérico o fuera de rango vuelve al de por defecto.
+  const limitN  = parseInt(searchParams.get('limit') ?? '', 10);
+  const offsetN = parseInt(searchParams.get('offset') ?? '', 10);
+  const limit  = Number.isFinite(limitN) && limitN > 0 ? Math.min(limitN, 100) : 20;
+  const offset = Number.isFinite(offsetN) && offsetN > 0 ? offsetN : 0;
 
   const { brand, setCookieHeader } = await getBrandFromRequest(req, auth);
   if (!brand) return NextResponse.json({ error: 'No brand found' }, { status: 404 });
