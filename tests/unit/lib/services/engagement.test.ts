@@ -15,11 +15,11 @@ vi.mock('@/lib/ai', async (importOriginal) => {
 });
 vi.mock('@/lib/zernio', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/zernio')>();
-  return { ...actual, replyToComment: vi.fn(), sendMessage: vi.fn(), disconnectAccount: vi.fn() };
+  return { ...actual, replyToComment: vi.fn(), sendMessage: vi.fn(), sendConversationMessage: vi.fn(), disconnectAccount: vi.fn() };
 });
 
 import { generateContentText } from '@/lib/ai';
-import { disconnectAccount, replyToComment, sendMessage } from '@/lib/zernio';
+import { disconnectAccount, replyToComment, sendConversationMessage, sendMessage } from '@/lib/zernio';
 import { serviceContext } from '@/lib/services/context';
 import {
   createEngagementRule, deleteEngagementRule, engagementRuleIssue, installEngagementPack, listEngagementPacks,
@@ -494,7 +494,10 @@ describe('executor: scoring de leads', () => {
       messageId: 'm-1', body: 'Hola', platform: 'instagram', senderId: 's-1',
     });
     expect(lead('s-1')!.score).toBe(15);
-    expect(sendMessage).toHaveBeenCalledWith('z-1', 't-1', '¡Gracias por comentar!');
+    // Responde en la conversación del inbox (conversationId, accountId), no por
+    // /accounts/{id}/messages/{thread}/reply, que Zernio no admite para el inbox.
+    expect(sendConversationMessage).toHaveBeenCalledWith('t-1', 'z-1', '¡Gracias por comentar!');
+    expect(sendMessage).not.toHaveBeenCalled();
   });
 });
 

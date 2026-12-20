@@ -9,7 +9,7 @@
 
 import { createSupabaseServer } from '@/lib/supabase';
 import { generateContentText } from '@/lib/ai';
-import { replyToComment, sendMessage } from '@/lib/zernio';
+import { replyToComment, sendConversationMessage } from '@/lib/zernio';
 import { getBrandKitForBrand } from '@/lib/services/brand-kit';
 import { recordLeadInteraction } from '@/lib/services/lead-scoring';
 import { checkAiSpend } from '@/lib/ai-guard';
@@ -201,14 +201,18 @@ async function executeAction(
     case 'send_dm': {
       if (event.type !== 'new_dm') break;
       if (!action_template) break;
-      await sendMessage(event.zernioAccountId, event.threadId, action_template);
+      // El threadId del webhook es el conversationId del inbox: se responde por
+      // /inbox/conversations/{id}/messages, igual que la respuesta manual
+      // (inbox.replyToThread). /accounts/{id}/messages/{thread}/reply no sirve
+      // para conversaciones de inbox (docs/zernio.md).
+      await sendConversationMessage(event.threadId, event.zernioAccountId, action_template);
       break;
     }
 
     case 'send_dm_ai_response': {
       if (event.type !== 'new_dm') break;
       await replyWithAI(db, rule, event, (text) =>
-        sendMessage(event.zernioAccountId, event.threadId, text));
+        sendConversationMessage(event.threadId, event.zernioAccountId, text));
       break;
     }
 
