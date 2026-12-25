@@ -114,6 +114,9 @@ export async function PATCH(req: NextRequest) {
   try { body = await req.json(); } catch {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
+  if (typeof body !== 'object' || body === null) {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  }
   const input  = body as Record<string, unknown>;
   const itemId = typeof input.itemId === 'string' ? input.itemId.trim() : null;
   if (!itemId) return NextResponse.json({ error: 'itemId is required' }, { status: 422 });

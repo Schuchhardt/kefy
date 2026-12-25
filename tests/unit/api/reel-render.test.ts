@@ -188,6 +188,25 @@ describe('POST /api/content/reel/render', () => {
     });
   });
 
+  it('con un render muerto: conserva la metadata que no es del render', async () => {
+    const { POST } = await import('@/app/api/content/reel/render/route');
+    vi.mocked(getAuthFromRequest).mockResolvedValueOnce(mockAuth as never);
+    const updates = stubDb({
+      ...RENDERING_ITEM,
+      metadata: { ...RENDERING_ITEM.metadata, lambda_started_at: '2026-01-01T00:00:00Z', created_via: 'ui', variant_group_id: 'g1' },
+    });
+    mockReconcile.mockResolvedValue({ status: 'not_rendered', reason: 'stale' });
+
+    const res = await POST(postReq({ itemId: 'item-1' }));
+
+    expect(res.status).toBe(202);
+    const metadataUpdate = updates.find((u) => (u.patch.metadata as Record<string, unknown>)?.lambda_render_id);
+    expect(metadataUpdate!.patch.metadata).toMatchObject({
+      created_via: 'ui', variant_group_id: 'g1', lambda_render_id: 'r-new',
+    });
+    expect((metadataUpdate!.patch.metadata as Record<string, unknown>).lambda_started_at).not.toBe('2026-01-01T00:00:00Z');
+  });
+
   // El kit es 1:1 con la marca. Leerlo solo por org_id con maybeSingle() da
   // error con dos o más marcas y el reel salía sin colores, logo ni fuente.
   it('usa el kit de la marca del contenido aunque la organización tenga varias', async () => {

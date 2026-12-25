@@ -40,8 +40,16 @@ export async function POST(req: NextRequest) {
     return res;
   }
 
-  // Rotate: delete old token, issue new one
-  await db.from('kefy_refresh_tokens').delete().eq('id', storedToken.id);
+  // Rotate: delete old token, issue new one. El delete es el que «gana» el
+  // token: si dos peticiones llegan con el mismo, solo la que lo borra sigue.
+  const { data: rotated } = await db
+    .from('kefy_refresh_tokens')
+    .delete()
+    .eq('id', storedToken.id)
+    .select('id');
+  if (!rotated || rotated.length === 0) {
+    return NextResponse.json({ error: 'Invalid refresh token' }, { status: 401 });
+  }
 
   const { data: membership } = await db
     .from('kefy_org_memberships')
@@ -76,5 +84,23 @@ export async function POST(req: NextRequest) {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(ACCESS_COOKIE, newAccessToken, accessCookieOptions());
   res.cookies.set(REFRESH_COOKIE, newRefreshRaw, refreshCookieOptions());
+  return res;
+}
+
+// ─── DELETE /api/auth/refresh ────────────────────────────────────────────────
+// Cierre de sesión en el servidor. La cookie de refresh solo viaja a esta ruta
+// (path '/api/auth/refresh'), así que /api/auth/logout nunca la ve: se revoca
+// aquí y se borran las dos cookies.
+export async function DELETE(req: NextRequest) {
+  const rawRefresh = req.cookies.get(REFRESH_COOKIE)?.value;
+  if (rawRefresh) {
+    await createSupabaseServer()
+      .from('kefy_refresh_tokens')
+      .delete()
+      .eq('token_hash', hashToken(rawRefresh));
+  }
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(ACCESS_COOKIE, '', clearCookieOptions());
+  res.cookies.set(REFRESH_COOKIE, '', clearCookieOptions('/api/auth/refresh'));
   return res;
 }

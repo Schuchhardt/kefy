@@ -17,6 +17,7 @@ import { authErrorMessage } from '@/lib/auth-errors';
 import { localizedSlug } from '@/lib/localized-paths';
 import esAuth from '@/locales/es/auth';
 import enAuth from '@/locales/en/auth';
+import { logoutRequest } from '@/lib/logout-request';
 
 interface Invitation {
   email: string;
@@ -109,7 +110,7 @@ export default function InvitationView({ lang, token }: { lang: string; token: s
 
   async function switchAccount(invitationEmail: string) {
     setSwitching(true);
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
+    await logoutRequest();
     router.push(loginHref(invitationEmail));
   }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSupabaseServer } from '@/lib/supabase';
 import { getAuthFromRequest } from '@/lib/auth';
+import { getBrandFromRequest } from '@/lib/brands';
 
 // ─── GET /api/content-library ────────────────────────────────────────────────
 // List content library items (global, shared across all orgs).
@@ -30,12 +31,18 @@ export async function GET(req: NextRequest) {
   const db = createSupabaseServer();
 
   // Auto-detect industry from brand kit if not specified
+  // Por la marca activa: el kit es 1:1 con la marca y, filtrando solo por
+  // org_id, maybeSingle() da error con más de una marca y no se filtraba nada.
   if (!industryId) {
-    const { data: brandKit } = await db
-      .from('kefy_brand_kits')
-      .select('industry')
-      .eq('org_id', auth.orgId)
-      .maybeSingle();
+    const { brand } = await getBrandFromRequest(req, auth);
+    const { data: brandKit } = brand
+      ? await db
+        .from('kefy_brand_kits')
+        .select('industry')
+        .eq('brand_id', brand.id)
+        .eq('org_id', auth.orgId)
+        .maybeSingle()
+      : { data: null };
 
     if (brandKit?.industry) {
       // Matched in JS (not a PostgREST `.or()` filter) since brandKit.industry is
