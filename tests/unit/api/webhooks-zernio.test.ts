@@ -248,6 +248,30 @@ describe('POST /api/webhooks/zernio — respuestas automáticas', () => {
       type: 'new_dm', messageId: 'm1', senderId: 'u2', senderName: 'Beto',
     }));
   });
+
+  it('una cuenta conectada en dos marcas no pierde el DM ni el comentario', async () => {
+    db.reset();
+    // La misma cuenta de Zernio en dos marcas de la org; la de la marca 1 está
+    // revocada, así que manda la activa.
+    db.seed('kefy_social_accounts', [
+      { id: 'sa1', org_id: 'o1', brand_id: 'b1', zernio_account_id: 'acc', status: 'revoked', created_at: '2026-10-01T00:00:00Z' },
+      { id: 'sa2', org_id: 'o1', brand_id: 'b2', zernio_account_id: 'acc', status: 'active', created_at: '2026-10-02T00:00:00Z' },
+    ]);
+    await send({
+      id: 'evt-m2', event: 'message.received', timestamp: '2026-10-22T10:00:00Z',
+      account: { id: 'acc', platform: 'instagram', username: 'acme' },
+      message: { id: 'm2', conversationId: 't2', text: 'Hola', sender: { id: 'u3', name: 'Caro' }, direction: 'inbound' },
+    });
+    await send(comment);
+    await flushAfter();
+    expect(db.rows('kefy_messages')).toHaveLength(1);
+    expect(db.rows('kefy_messages')[0]).toMatchObject({ social_account_id: 'sa2', brand_id: 'b2' });
+    expect(db.rows('kefy_comments')).toHaveLength(1);
+    expect(executeEngagementRules).toHaveBeenCalledTimes(2);
+    expect(executeEngagementRules).toHaveBeenCalledWith(expect.anything(), 'o1', expect.objectContaining({
+      type: 'new_dm', socialAccountId: 'sa2', brandId: 'b2',
+    }));
+  });
 });
 
 describe('POST /api/webhooks/zernio — estado del contenido', () => {

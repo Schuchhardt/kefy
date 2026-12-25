@@ -59,6 +59,9 @@ export async function POST(
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+  }
   const input = body as Record<string, unknown>;
 
   if (typeof input.account_id !== 'string' || !input.account_id) {

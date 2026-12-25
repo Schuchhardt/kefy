@@ -53,7 +53,7 @@ import { generateStory } from '@/lib/services/story';
 import { generateReel } from '@/lib/services/reel';
 import {
   autopilotInputFromUiBody, createAutopilotRule, defaultAutopilotFormat, estimateAutopilotCredits,
-  listAutopilotRules, parseAutopilotTopic, runAutopilotNow, runScheduledAutopilot, updateAutopilotRule,
+  listAutopilotRules, parseAutopilotTopic, publishReadyAutopilotReels, runAutopilotNow, runScheduledAutopilot, updateAutopilotRule,
   MAX_VIDEO_ATTEMPTS,
 } from '@/lib/services/autopilot';
 import { STORY_CONVERSION_CREDITS, estimateRunCredits } from '@/lib/autopilot-formats';
@@ -358,6 +358,24 @@ describe('reels', () => {
     // Ya publicado, no se vuelve a publicar.
     await runScheduledAutopilot(null);
     expect(publishPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('un fallo al leer la regla no cancela el reel listo: vuelve a esperar y sale en la próxima vuelta', async () => {
+    const rule = await createAutopilotRule(ctx(), { ...RULE, social_account_ids: [TIKTOK], topic_hints: ['El primer frame'] });
+    makeDue(rule.id);
+    await runScheduledAutopilot(null);
+    const item = db.rows('kefy_content_items').find((r) => r.content_type === 'reel')!;
+    item.render_status = 'ready';
+    item.video_url = 'https://kefy.test/reel.mp4';
+
+    db.failNext('kefy_autopilot_rules', 'select', { message: 'timeout' });
+    expect(await publishReadyAutopilotReels()).toEqual([]);
+    expect(item.metadata).toMatchObject({ autopilot_publish: { status: 'waiting' } });
+    expect(publishPost).not.toHaveBeenCalled();
+
+    const retry = await publishReadyAutopilotReels();
+    expect(retry).toMatchObject([{ status: 'success', format: 'reel', content_item_id: item.id }]);
+    expect(item.metadata).toMatchObject({ autopilot_publish: { status: 'done' } });
   });
 
   it('si la producción del video falla, la relanza una vez; si vuelve a fallar, queda fallida y avisa', async () => {

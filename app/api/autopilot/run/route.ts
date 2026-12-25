@@ -45,7 +45,12 @@ export async function POST(req: NextRequest) {
   const cronSecret = process.env.AUTOPILOT_CRON_SECRET;
 
   let body: Record<string, unknown> = {};
-  try { body = (await req.json()) as Record<string, unknown>; } catch { /* no body */ }
+  try {
+    // `null`, un número o un array son JSON válido: sin este chequeo,
+    // `body.cron_secret` lanzaba un TypeError (500 antes de la auth).
+    const parsed: unknown = await req.json();
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
+  } catch { /* no body */ }
 
   const isCronBody = cronSecret && typeof body.cron_secret === 'string' && body.cron_secret === cronSecret;
   const isCron = isCronBody || isVercelCronAuthorized(req);
