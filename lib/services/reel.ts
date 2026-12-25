@@ -198,7 +198,11 @@ export async function generateReel(ctx: ServiceContext, input: GenerateReelInput
     ),
   );
 
-  if (settled[0]!.status === 'rejected') throw settled[0]!.reason;
+  if (settled[0]!.status === 'rejected') {
+    // Las otras variantes ya se cobraron y no se van a guardar: se devuelven.
+    for (const r of settled) if (r.status === 'fulfilled') await r.value.refund();
+    throw settled[0]!.reason;
+  }
 
   // originalIndex se conserva para el metadata (variant_index) — con
   // ejecución en paralelo una variante del medio puede fallar mientras las de

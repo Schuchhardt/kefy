@@ -106,7 +106,7 @@ const REEL_ITEM = {
 };
 
 /** Encadena las tablas que toca el endpoint, en el orden en que las consulta. */
-function mockDb(item: unknown, existing: unknown = null) {
+function mockDb(item: unknown, existing: unknown = null, opts: { upsertError?: string } = {}) {
   const upserted: Record<string, unknown>[] = [];
 
   mockSupabaseClient.from.mockImplementation((table: string) => {
@@ -136,7 +136,9 @@ function mockDb(item: unknown, existing: unknown = null) {
         upserted.push(row);
         return {
           select: vi.fn().mockReturnThis(),
-          single: vi.fn().mockResolvedValue({ data: { id: 'r1', ...row }, error: null }),
+          single: vi.fn().mockResolvedValue(opts.upsertError
+            ? { data: null, error: { message: opts.upsertError } }
+            : { data: { id: 'r1', ...row }, error: null }),
         };
       }),
     };
@@ -446,6 +448,21 @@ describe('POST /api/content/[itemId]/renditions — créditos y suscripción', (
     const res = await call('item-1', 'story');
     expect(res.status).toBe(502);
     expect(refundCount()).toBe(2);
+  });
+
+  it('si no se puede guardar la rendición, se devuelven el texto y todas las imágenes ya generadas', async () => {
+    vi.mocked(generateCarouselSlides).mockResolvedValue({
+      slides: [
+        { slide_order: 1, title: 'T1', body: 'B1', image_prompt: 'p1' },
+        { slide_order: 2, title: 'T2', body: 'B2', image_prompt: 'p2' },
+      ],
+      description: 'd', hashtags: [], model: 'm', tokensUsed: 1,
+    });
+    mockDb(POST_ITEM, null, { upsertError: 'db down' });
+
+    const res = await call('item-1', 'carousel');
+    expect(res.status).toBe(500);
+    expect(refundCount()).toBe(3);
   });
 
   it('una imagen de slide que falla se devuelve, el resto se cobra', async () => {
