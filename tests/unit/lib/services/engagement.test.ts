@@ -166,6 +166,38 @@ describe('executor: cada regla responde solo en su marca', () => {
     expect(replyToComment).toHaveBeenCalledWith('z-1', 'p-1', 'c-1', '¡Gracias por comentar!');
   });
 
+  it('deja el comentario como respondido en la bandeja; si la respuesta no sale, sigue pendiente', async () => {
+    db.seed('kefy_comments', [
+      { id: 'k-1', org_id: IDS.ORG, brand_id: IDS.BRAND, social_account_id: ACCOUNT, platform_comment_id: 'c-1', replied_at: null, reply_body: null },
+      { id: 'k-2', org_id: IDS.ORG, brand_id: IDS.BRAND, social_account_id: ACCOUNT, platform_comment_id: 'c-2', replied_at: null, reply_body: null },
+    ]);
+    const comment = (id: string) => db.rows('kefy_comments').find((r) => r.id === id)!;
+    await createEngagementRule(ctx(), RULE);
+
+    vi.mocked(replyToComment).mockRejectedValueOnce(new Error('Zernio 500'));
+    await executeEngagementRules(db.client as never, IDS.ORG, commentEvent(IDS.BRAND));
+    expect(comment('k-1').replied_at).toBeNull();
+
+    await executeEngagementRules(db.client as never, IDS.ORG, commentEvent(IDS.BRAND));
+    expect(comment('k-1')).toMatchObject({ replied_at: expect.any(String), reply_body: '¡Gracias por comentar!' });
+    expect(comment('k-2').replied_at).toBeNull();
+  });
+
+  it('una respuesta con IA también lo marca, y un fallo al marcarlo no devuelve el crédito', async () => {
+    db.seed('kefy_comments', [
+      { id: 'k-1', org_id: IDS.ORG, brand_id: IDS.BRAND, social_account_id: ACCOUNT, platform_comment_id: 'c-1', replied_at: null, reply_body: null },
+    ]);
+    vi.mocked(generateContentText).mockResolvedValue({ body: 'Respuesta', hashtags: [], model: 'claude', tokensUsed: 1 } as never);
+    await createEngagementRule(ctx(), { ...RULE, action_type: 'reply_comment_ai', action_template: '' });
+
+    db.failNext('kefy_comments', 'update', { message: 'timeout' });
+    await executeEngagementRules(db.client as never, IDS.ORG, commentEvent(IDS.BRAND));
+    expect(refundCount()).toBe(0);
+
+    await executeEngagementRules(db.client as never, IDS.ORG, commentEvent(IDS.BRAND));
+    expect(db.rows('kefy_comments')[0]).toMatchObject({ replied_at: expect.any(String), reply_body: 'Respuesta' });
+  });
+
   it('una regla antigua sin marca responde en todas', async () => {
     db.rows('kefy_engagement_rules').find((r) => r.id === LEGACY_RULE)!.trigger_type = 'new_comment';
     db.rows('kefy_engagement_rules').find((r) => r.id === LEGACY_RULE)!.action_type = 'reply_comment';

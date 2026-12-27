@@ -176,6 +176,32 @@ async function writeAIReply(
   return result.body.trim();
 }
 
+/**
+ * Deja el comentario como respondido, igual que la respuesta manual
+ * (inbox.replyToComment). Sin esto seguía «sin responder» en la bandeja y una
+ * persona (o el asistente) podía contestarlo otra vez. No lanza: la respuesta
+ * ya salió, y un error aquí devolvería el crédito de la IA.
+ */
+async function markCommentReplied(
+  db: DB,
+  rule: EngagementRule,
+  event: Extract<EngagementEvent, { type: 'new_comment' }>,
+  text: string,
+): Promise<void> {
+  const { error } = await db
+    .from('kefy_comments')
+    .update({ replied_at: new Date().toISOString(), reply_body: text })
+    .eq('org_id', rule.org_id)
+    .eq('social_account_id', event.socialAccountId)
+    .eq('platform_comment_id', event.commentId)
+    .is('replied_at', null);
+  if (error) {
+    reportError(new Error(error.message), {
+      route: ROUTE, service: 'supabase', extra: { ruleId: rule.id, step: 'mark_comment_replied' },
+    });
+  }
+}
+
 async function executeAction(
   db: DB,
   rule: EngagementRule,
@@ -188,13 +214,16 @@ async function executeAction(
       if (event.type !== 'new_comment') break;
       if (!action_template) break;
       await replyToComment(event.zernioAccountId, event.postId, event.commentId, action_template);
+      await markCommentReplied(db, rule, event, action_template);
       break;
     }
 
     case 'reply_comment_ai': {
       if (event.type !== 'new_comment') break;
-      await replyWithAI(db, rule, event, (text) =>
-        replyToComment(event.zernioAccountId, event.postId, event.commentId, text));
+      await replyWithAI(db, rule, event, async (text) => {
+        await replyToComment(event.zernioAccountId, event.postId, event.commentId, text);
+        await markCommentReplied(db, rule, event, text);
+      });
       break;
     }
 
