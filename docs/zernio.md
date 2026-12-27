@@ -931,7 +931,7 @@ Envía un mensaje en una conversación de inbox. Es el endpoint correcto para re
 | Cambiar fecha / editar lo programado | `app/api/social/schedule/[postId]/route.ts` (PATCH), `app/api/content/[itemId]/sync-scheduled/route.ts` | `PUT /v1/posts/{id}` (ver *Editar un post programado*) |
 | Estado y URL de los posts | `app/api/webhooks/zernio/route.ts` | Webhooks `post.*`; guarda `platform_post_url` (ver *URL pública del post*) |
 | Sync inbox | `app/api/messaging/sync/route.ts` | Llama `GET /v1/inbox/conversations?sortOrder=desc&limit=100` y hace upsert en `kefy_messages` |
-| Ver historial mensajes | `app/api/messaging/[threadId]/route.ts` (GET) | Al abrir un hilo, llama `GET /v1/inbox/conversations/{id}/messages` y hace upsert en `kefy_messages` |
+| Ver historial mensajes | `app/api/messaging/[threadId]/route.ts` (GET) | Al abrir un hilo, llama `GET /v1/inbox/conversations/{id}/messages?sortOrder=desc&limit=100` (los 100 más recientes) y hace upsert en `kefy_messages` |
 | Responder mensaje | `app/api/messaging/[threadId]/route.ts` (POST) | Llama `POST /v1/inbox/conversations/{id}/messages` con `{ accountId, message }` |
 
 ### Mapa de datos: Zernio ↔ Kefy DB
