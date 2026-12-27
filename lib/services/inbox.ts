@@ -218,7 +218,9 @@ export async function refreshThread(
 
   try {
     const zernioRes = await getConversationMessages(input.threadId, account.zernio_account_id, {
-      sortOrder: 'asc',
+      // Los 100 más recientes (el máximo por página). Con 'asc' un hilo largo
+      // traía siempre los 100 más antiguos y lo nuevo no aparecía nunca.
+      sortOrder: 'desc',
       limit: 100,
     });
 

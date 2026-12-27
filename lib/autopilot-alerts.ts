@@ -81,12 +81,14 @@ export async function sendAutopilotAlert(alert: AutopilotAlert): Promise<boolean
       href: absoluteUrl(`/${lang}${alert.path ?? '/dashboard/automations/autopilot'}`),
     }));
 
-    await new Resend(apiKey).emails.send({
+    // Resend no lanza: devuelve el rechazo en `error`.
+    const { error } = await new Resend(apiKey).emails.send({
       from: process.env.RESEND_FROM_EMAIL ?? 'Kefy <no-reply@email.kefy.app>',
       to,
       subject: autopilotAlertSubject(alert.kind, lang, alert.ruleName),
       html,
     });
+    if (error) throw new Error(`Resend: ${error.message}`);
     return true;
   } catch (err) {
     reportWarning(`No se pudo enviar el aviso del autopilot: ${String(err)}`, {

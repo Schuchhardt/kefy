@@ -18,7 +18,7 @@ const zernio = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/zernio', () => zernio);
 
-import { getThreadMessages, getInboxSummary } from '@/lib/services/inbox';
+import { getThreadMessages, getInboxSummary, refreshThread } from '@/lib/services/inbox';
 import { serviceContext } from '@/lib/services/context';
 import { executeTool } from '@/lib/assistant/registry';
 import { ensureToolsRegistered } from '@/lib/assistant/tools';
@@ -84,6 +84,25 @@ describe('getThreadMessages', () => {
   it('una cuenta de otra marca es 404 (strict)', async () => {
     const err = await getThreadMessages(strict, { threadId: THREAD, accountId: ACC_OTHER_BRAND }).catch((e) => e);
     expect(err.status).toBe(404);
+  });
+});
+
+describe('refreshThread', () => {
+  // Zernio entrega como mucho 100 mensajes por página: con el orden ascendente
+  // un hilo de más de 100 no mostraba nunca los nuevos.
+  it('en un hilo de más de 100 mensajes trae los más recientes', async () => {
+    const all = Array.from({ length: 130 }, (_, i) => ({
+      id: `z${i}`, senderId: 's1', senderName: 'Ana', message: `hola ${i}`, direction: 'incoming',
+      createdAt: new Date(Date.UTC(2026, 9, 1, 0, i)).toISOString(),
+    }));
+    zernio.getConversationMessages.mockImplementation(async (_id: string, _acc: string, p: { sortOrder?: string; limit?: number }) => ({
+      messages: (p.sortOrder === 'desc' ? [...all].reverse() : all).slice(0, p.limit ?? 100),
+    }));
+
+    await refreshThread(strict, { threadId: THREAD, accountId: ACC });
+
+    const { messages } = await getThreadMessages(strict, { threadId: THREAD, accountId: ACC });
+    expect(messages.at(-1)?.body).toBe('hola 129');
   });
 });
 

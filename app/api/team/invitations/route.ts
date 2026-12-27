@@ -202,7 +202,10 @@ export async function POST(req: NextRequest) {
         ? `You've been invited to join ${org?.name ?? 'Kefy'} on Kefy`
         : `Te invitaron a ${org?.name ?? 'Kefy'} en Kefy`;
 
-      await new Resend(resendApiKey).emails.send({ from: fromEmail, to: email, subject, html });
+      // Resend no lanza: devuelve el rechazo en `error`. Sin mirarlo,
+      // la UI decía «invitación enviada» aunque el correo no hubiera salido.
+      const { error } = await new Resend(resendApiKey).emails.send({ from: fromEmail, to: email, subject, html });
+      if (error) throw new Error(`Resend: ${error.message}`);
       emailSent = true;
     } catch (err) {
       // La invitación ya existe y es válida: el fallo del correo no la anula,

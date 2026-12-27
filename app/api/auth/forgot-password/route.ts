@@ -99,7 +99,9 @@ export async function POST(req: NextRequest) {
           ? 'Reset your Kefy password'
           : 'Restablecer contraseña de Kefy';
 
-        await resend.emails.send({ from: fromEmail, to: user.email, subject, html });
+        // Resend no lanza: devuelve el rechazo en `error`.
+        const { error } = await resend.emails.send({ from: fromEmail, to: user.email, subject, html });
+        if (error) throw new Error(`Resend: ${error.message}`);
       } catch (emailError) {
         reportError(emailError, {
           route: 'POST /api/auth/forgot-password',

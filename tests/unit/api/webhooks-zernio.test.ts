@@ -67,6 +67,25 @@ describe('POST /api/webhooks/zernio — firma', () => {
 
 const post = () => db.rows('kefy_scheduled_posts')[0];
 
+// Zernio reintenta un 5xx, pero da por entregado un 200: responder 200 sin
+// haber guardado el estado dejaba la publicación «Programada» para siempre.
+describe('POST /api/webhooks/zernio — fallo de la base en un evento de post', () => {
+  it.each([
+    ['post.published', 'published'],
+    ['post.failed', 'failed'],
+    ['post.cancelled', 'cancelled'],
+  ])('%s no se da por recibido; el reintento lo aplica', async (event, status) => {
+    const evt = { id: 'evt-db', event, timestamp: '2026-12-20T10:00:00Z', post: { id: 'zp1' } };
+    db.failNext('kefy_scheduled_posts', 'update', { message: 'timeout' });
+
+    await expect(send(evt)).rejects.toThrow('timeout');
+    expect(post().status).toBe('scheduled');
+
+    expect((await send(evt)).status).toBe(200);
+    expect(post().status).toBe(status);
+  });
+});
+
 beforeEach(() => {
   db.reset();
   db.seed('kefy_scheduled_posts', [{

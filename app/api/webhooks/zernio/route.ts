@@ -222,6 +222,13 @@ function postUrlUpdate(data: Data): { platform_post_url?: string } {
   return url ? { platform_post_url: url } : {};
 }
 
+// Si no se pudo guardar el estado hay que responder 5xx para que Zernio
+// reintente (docs/zernio.md): con un 200 el evento se perdía y la publicación
+// quedaba «Programada» para siempre. Los updates son idempotentes.
+function throwOnDbError(error: { message: string } | null, step: string): void {
+  if (error) throw new Error(`${step}: ${error.message}`);
+}
+
 // post.tiktok.url_resolved: TikTok expone la URL minutos después de publicar.
 async function handlePostUrlResolved(db: DB, data: Data) {
   const zernioPostId = str(data.post_id);
@@ -232,10 +239,11 @@ async function handlePostUrlResolved(db: DB, data: Data) {
   if (str(data.platform_post_id) && data.platform_post_id !== zernioPostId) {
     updates.platform_post_id = data.platform_post_id;
   }
-  await db
+  const { error } = await db
     .from('kefy_scheduled_posts')
     .update(updates)
     .eq('zernio_post_id', zernioPostId);
+  throwOnDbError(error, 'kefy_scheduled_posts');
 }
 
 async function handlePostScheduled(db: DB, data: Data) {
@@ -246,13 +254,14 @@ async function handlePostScheduled(db: DB, data: Data) {
   // Sin fecha en el evento se conserva la que guardó Kefy al programar. Y un
   // post.scheduled que llega tarde (después de post.published) no devuelve a
   // 'scheduled' una publicación que ya salió.
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'scheduled', error_message: null, ...(scheduledAt ? { scheduled_at: scheduledAt } : {}) })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'published')
     .neq('status', 'deleted')
     .select('content_item_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
 }
 
@@ -262,12 +271,13 @@ async function handlePostPublished(db: DB, data: Data) {
   const publishedAt    = strOrNull(data.published_at) ?? new Date().toISOString();
   if (!zernioPostId) return;
 
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'published', published_at: publishedAt, platform_post_id: platformPostId, error_message: null, ...postUrlUpdate(data) })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'deleted')
     .select('content_item_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
 }
 
@@ -276,13 +286,14 @@ async function handlePostFailed(db: DB, data: Data) {
   const errorMessage = strOrNull(data.error) ?? 'Publish failed';
   if (!zernioPostId) return;
 
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'failed', error_message: errorMessage })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'published')
     .neq('status', 'deleted')
     .select('content_item_id, social_account_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
   await markDisconnectedFromFailure(db, rows, errorMessage);
 }
@@ -310,13 +321,14 @@ async function handlePostPartial(db: DB, data: Data) {
   const msg = failedPlatforms
     ? `Partial publish — failed on: ${failedPlatforms}`
     : 'Partial publish — some platforms failed';
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'failed', error_message: msg })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'published')
     .neq('status', 'deleted')
     .select('content_item_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
 }
 
@@ -324,12 +336,13 @@ async function handlePostCancelled(db: DB, data: Data) {
   const zernioPostId = str(data.post_id);
   if (!zernioPostId) return;
 
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'cancelled' })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'deleted')
     .select('content_item_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
 }
 
@@ -339,12 +352,13 @@ async function handlePostRecycled(db: DB, data: Data) {
   const scheduledAt  = str(data.scheduled_at);
   if (!zernioPostId) return;
 
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'scheduled', error_message: null, published_at: null, ...(scheduledAt ? { scheduled_at: scheduledAt } : {}) })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'deleted')
     .select('content_item_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
 }
 
@@ -356,12 +370,13 @@ async function handlePostPlatformPublished(db: DB, data: Data) {
   if (!zernioPostId) return;
 
   // Mark the row for this specific platform as published
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'published', published_at: publishedAt, platform_post_id: platformPostId, error_message: null, ...postUrlUpdate(data) })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'deleted')
     .select('content_item_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
 }
 
@@ -371,13 +386,14 @@ async function handlePostPlatformFailed(db: DB, data: Data) {
   const errorMessage = strOrNull(data.error) ?? 'Platform publish failed';
   if (!zernioPostId) return;
 
-  const { data: rows } = await db
+  const { data: rows, error } = await db
     .from('kefy_scheduled_posts')
     .update({ status: 'failed', error_message: errorMessage })
     .eq('zernio_post_id', zernioPostId)
     .neq('status', 'published')
     .neq('status', 'deleted')
     .select('content_item_id, social_account_id');
+  throwOnDbError(error, 'kefy_scheduled_posts');
   await syncItemsOf(db, rows);
   await markDisconnectedFromFailure(db, rows, errorMessage);
 }
