@@ -378,6 +378,21 @@ describe('reels', () => {
     expect(item.metadata).toMatchObject({ autopilot_publish: { status: 'done' } });
   });
 
+  it('un fallo al leer el plan no da por fallido el reel listo: sale en la próxima vuelta', async () => {
+    const rule = await createAutopilotRule(ctx(), { ...RULE, social_account_ids: [TIKTOK], topic_hints: ['El primer frame'] });
+    makeDue(rule.id);
+    await runScheduledAutopilot(null);
+    const item = db.rows('kefy_content_items').find((r) => r.content_type === 'reel')!;
+    item.render_status = 'ready';
+    item.video_url = 'https://kefy.test/reel.mp4';
+
+    db.failNext('kefy_organizations', 'select', { message: 'timeout' });
+    expect(await publishReadyAutopilotReels()).toEqual([]);
+    expect(item.metadata).toMatchObject({ autopilot_publish: { status: 'waiting' } });
+
+    expect(await publishReadyAutopilotReels()).toMatchObject([{ status: 'success', content_item_id: item.id }]);
+  });
+
   it('si la producción del video falla, la relanza una vez; si vuelve a fallar, queda fallida y avisa', async () => {
     const rule = await createAutopilotRule(ctx(), { ...RULE, social_account_ids: [TIKTOK], topic_hints: ['[REEL 20s] Tip'] });
     makeDue(rule.id);
@@ -495,6 +510,27 @@ describe('cron', () => {
     });
     expect(sendAutopilotAlert).toHaveBeenCalledWith(expect.objectContaining({ kind: 'paused_no_accounts', ruleId: rule.id }));
   });
+
+  // Un timeout de la base no es «sin cuentas» ni «plan Starter»: pausar por eso
+  // dejaba la regla parada hasta reconectar una cuenta o hasta el mes siguiente.
+  it.each(['kefy_social_accounts', 'kefy_organizations'])(
+    'un fallo al leer %s no pausa la regla ni gasta: el hueco sigue pendiente y sale en la próxima vuelta',
+    async (table) => {
+      const rule = await createAutopilotRule(ctx(), RULE);
+      makeDue(rule.id);
+      const row = () => db.rows('kefy_autopilot_rules').find((r) => r.id === rule.id)!;
+      const due = row().next_run_at;
+
+      db.failNext(table, 'select', { message: 'timeout' });
+      const summary = await runScheduledAutopilot(null);
+      expect(summary).toMatchObject({ executed: 0, failed: 1 });
+      expect(row()).toMatchObject({ status: 'active', next_run_at: due });
+      expect(generateContentText).not.toHaveBeenCalled();
+      expect(sendAutopilotAlert).not.toHaveBeenCalled();
+
+      expect(await runScheduledAutopilot(null)).toMatchObject({ executed: 1, failed: 0 });
+    },
+  );
 
   it('una regla pausada por créditos se reanuda sola al empezar el mes siguiente; una pausada a mano, no', async () => {
     const byCredits = await createAutopilotRule(ctx(), RULE);

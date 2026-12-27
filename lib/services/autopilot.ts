@@ -561,14 +561,22 @@ async function activeAccounts(db: Db, rule: AutopilotRuleRow): Promise<AccountRo
     .eq('org_id', rule.org_id)
     .eq('status', 'active');
   if (rule.brand_id) q = q.eq('brand_id', rule.brand_id);
-  const { data } = await q;
+  const { data, error } = await q;
+  // Un fallo de lectura no es «sin cuentas»: con [] el cron pausaba la regla
+  // como `no_accounts`, y esa pausa solo se levanta al reconectar una cuenta.
+  if (error) throw new Error(`kefy_social_accounts: ${error.message}`);
   return (data ?? []) as AccountRow[];
 }
 
 /** Lo que puede costar la regla: por formato, por ejecución y al mes. */
 export async function autopilotRuleCostFor(rule: AutopilotRuleRow): Promise<RuleCost> {
   const r = withDefaults(rule);
-  const platforms = (await activeAccounts(createSupabaseServer(), r)).map((a) => a.platform);
+  // Solo informa: la regla ya está guardada, así que un fallo aquí no lanza.
+  const accounts = await activeAccounts(createSupabaseServer(), r).catch((err) => {
+    reportError(err, { route: ROUTE, service: 'supabase', extra: { ruleId: r.id, op: 'cost' } });
+    return [] as AccountRow[];
+  });
+  const platforms = accounts.map((a) => a.platform);
   return autopilotRuleCost(r, platforms);
 }
 
@@ -607,7 +615,11 @@ async function ruleContext(db: Db, rule: AutopilotRuleRow, base?: ServiceContext
 
   if (base) return { ...base, brandId: rule.brand_id ?? base.brandId, language };
 
-  const { data: org } = await db.from('kefy_organizations').select('plan').eq('id', rule.org_id).maybeSingle();
+  const { data: org, error: orgError } = await db
+    .from('kefy_organizations').select('plan').eq('id', rule.org_id).maybeSingle();
+  // Sin el plan no se sigue: asumir 'starter' dejaba a una org Pro o Business
+  // «sin créditos» y la regla quedaba pausada hasta el mes siguiente.
+  if (orgError) throw new Error(`kefy_organizations: ${orgError.message}`);
   const plan = (org?.plan as JWTPayload['plan'] | undefined) ?? 'starter';
 
   let userId = rule.created_by;
@@ -1144,11 +1156,18 @@ export async function publishReadyAutopilotReels(now: Date = new Date()): Promis
     }
 
     let ctx: ServiceContext;
+    let storyAccounts: AccountRow[];
     try {
       ctx = await ruleContext(db, ruleRow);
+      // Se leen antes de publicar: un fallo aquí no puede dejar como fallido un
+      // reel que ya salió.
+      storyAccounts = pending.also_story ? await activeAccounts(db, ruleRow) : [];
     } catch (err) {
       reportError(err, { route: ROUTE, service: 'autopilot', extra: { ruleId: ruleRow.id, itemId: item.id } });
-      await close('failed', { error: err instanceof Error ? err.message : 'Unknown error' });
+      // Igual que arriba: un fallo de lectura no pierde el reel. Vuelve a
+      // esperar, y si no se arregla lo cierra el plazo (REEL_WAIT_TIMEOUT_MS).
+      if (timedOut) await close('failed', { error: err instanceof Error ? err.message : 'Unknown error' });
+      else await mergeItemMetadata(db, item.id, { autopilot_publish: { ...pending, status: 'waiting' } });
       continue;
     }
 
@@ -1194,7 +1213,7 @@ export async function publishReadyAutopilotReels(now: Date = new Date()): Promis
       if (pending.also_story) {
         result.story = await scheduleDerivedStory(db, ctx, ruleRow, {
           runId: pending.run_id, itemId: item.id, mainAt: pending.scheduled_at,
-          accounts: await activeAccounts(db, ruleRow), now, cron: true,
+          accounts: storyAccounts, now, cron: true,
         });
       }
       results.push(result);
