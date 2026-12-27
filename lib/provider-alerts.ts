@@ -66,12 +66,14 @@ async function sendAlertEmail(provider: AiProvider, detail: string): Promise<voi
   const html   = await render(ProviderCreditsLow({ provider, detail }));
   const label  = PROVIDER_LABEL[provider];
 
-  await resend.emails.send({
+  // Resend no lanza: devuelve el rechazo en `error`.
+  const { error } = await resend.emails.send({
     from:    process.env.RESEND_FROM_EMAIL ?? 'Kefy <no-reply@email.kefy.app>',
     to,
     subject: `⚠️ Kefy: ${label} sin crédito`,
     html,
   });
+  if (error) throw new Error(`Resend: ${error.message}`);
 }
 
 /**

@@ -74,6 +74,16 @@ describe('checkProviderExhaustion', () => {
       checkProviderExhaustion('openai', 429, 'insufficient_quota'),
     ).resolves.toBeUndefined();
   });
+
+  // El SDK de Resend no lanza ante un rechazo: lo devuelve en `error`.
+  it('si Resend rechaza el correo queda avisado, no pasa por enviado', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mockRpcCount(1);
+    sendMock.mockResolvedValueOnce({ data: null, error: { name: 'validation_error', message: 'domain not verified' } });
+    await checkProviderExhaustion('openai', 429, 'insufficient_quota');
+    expect(warn.mock.calls.flat().join(' ')).toContain('domain not verified');
+    warn.mockRestore();
+  });
 });
 
 describe('withProviderAlerts', () => {
